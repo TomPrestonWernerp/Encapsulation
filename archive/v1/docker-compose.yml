@@ -1,0 +1,24 @@
+services:
+  inversion-api:
+    build:
+      context: .
+    image: particle-grid-inversion-api:1.0.0
+    restart: unless-stopped
+    init: true
+    ports:
+      - "${BIND_PORT:-8000}:8000"
+    environment:
+      API_KEY: "${API_KEY:?请先在 .env 中设置 API_KEY}"
+      MAX_REQUEST_BODY_MB: "${MAX_REQUEST_BODY_MB:-64}"
+      DEFAULT_MAX_RANGE_KM: "${DEFAULT_MAX_RANGE_KM:-7.5}"
+      OUTPUT_PRECISION: "${OUTPUT_PRECISION:-3}"
+      WEB_CONCURRENCY: "${WEB_CONCURRENCY:-1}"
+      ENABLE_DOCS: "${ENABLE_DOCS:-true}"
+      FORWARDED_ALLOW_IPS: "${FORWARDED_ALLOW_IPS:-127.0.0.1}"
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m,mode=1777
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true

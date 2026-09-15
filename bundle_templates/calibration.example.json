@@ -1,0 +1,21 @@
+{
+  "background_noise": {
+    "recommendation": {
+      "value": null
+    }
+  },
+  "afterpulse": {
+    "final_afterpulse_probability": null
+  },
+  "overlap_function": {
+    "north_blocked": {
+      "r0": null
+    },
+    "south_blocked": {
+      "r0": null
+    },
+    "other": {
+      "r0": null
+    }
+  }
+}

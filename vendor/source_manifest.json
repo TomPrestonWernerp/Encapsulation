@@ -1,0 +1,15 @@
+{
+  "sha256": {
+    "HybridInference_08.py": "254d61e00c5a4a254cb4d6abb4f1131703c1667868d37884b42cb29b768f2fce",
+    "Json2Excel_01.py": "ed9ac2ceec9caf7b1fa52841282642301fccf79634d6cc4835f88ca7342d1591",
+    "BlockedAngleAnalysis_02.py": "052dbf09cda51cdd1729d5deccbe62f85c82506dbf68c0ef16e5fdf385a73c47",
+    "DataCorrection_03.py": "2c89ca3328a110b969f55b4d56931d2d6d8a8645ac0b3a590c738a97ec5a713c",
+    "PretrainModel_06.py": "456356f12bb1992ca336dd38f632b82728a50ac9185c8ec8fb505e85e677e0a9",
+    "PseudoLabelGenerator_05.py": "d45e74ab5d68ebe8a56e01bb258a87c8b6dda09501d49a986ffb3d9899723a4d",
+    "RLTraining_07.py": "4c2bad7871b49ce1ab01ba9ec6ed7b1b5742c4bc38acfbea957800b658bd3923",
+    "GridInversion_09.py": "1dc3e568c3fad4f85a974b4ff518e95b6683430f5636f34b2baeae8128d2f4fc",
+    "FeatureFusion_04.py": "32f40f2783266413fc18e13069902133bf71881cb44f2528641e62e09037a023",
+    "Visualization_10.py": "cf1711e4565d615e0f46becea8faf85dc682bc1b794350d560449eda3597dc84"
+  },
+  "note": "Byte-identical original scripts; read all ten files, including training and visualization."
+}

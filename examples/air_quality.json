@@ -1,0 +1,16 @@
+[
+  {
+    "AirSN": "AIR_DONGYANG_ENV_BUILDING",
+    "PeriodId": "20250801000501_84",
+    "Date": "2025-08-01T00:05:00+08:00",
+    "AirArray": ["SO2", "NO2", "CO", "O3", "PM2.5", "PM10"],
+    "ValueArray": [9, 37, 0.5, 11, 38, 62]
+  },
+  {
+    "AirSN": "AIR_GUANGSHA_COLLEGE",
+    "PeriodId": "20250801000501_84",
+    "Date": "2025-08-01T00:05:00+08:00",
+    "AirArray": ["SO2", "NO2", "CO", "O3", "PM2.5", "PM10"],
+    "ValueArray": [8, 35, 0.6, 13, 42, 68]
+  }
+]

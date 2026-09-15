@@ -1,0 +1,92 @@
+{
+  "schema_version": 1,
+  "model_id": "由算法方提供版本号",
+  "lidar_sn": "由算法方确认设备",
+  "weather_sn": "由算法方确认气象站",
+  "model_type": "pretrain",
+  "distance_policy": "require_native_grid",
+  "reviewed_by_algorithm_owner": false,
+  "config": {
+    "RADAR_RANGE": 7.5,
+    "RADAR_RESOLUTION": 0.03,
+    "DISTANCE_GATES": 250,
+    "ANGLE_GATES": 500,
+    "ANGLE_MIN": -90,
+    "ANGLE_MAX": 270,
+    "ANGLE_RESOLUTION": 0.72,
+    "YAW_ANGLE": 84,
+    "S_MIN": 10,
+    "S_MAX": 100,
+    "K_PM25_MIN": 0.5,
+    "K_PM25_MAX": 6,
+    "K_PM10_MIN": 0.3,
+    "K_PM10_MAX": 3.5,
+    "STATION_FEATURE_DIM": 19,
+    "FEATURE_ORDER": [
+      "PM2.5",
+      "PM10",
+      "CO",
+      "NO2",
+      "O3",
+      "SO2",
+      "Temp",
+      "RH",
+      "WS",
+      "WD",
+      "VPD",
+      "High_RH",
+      "Polluted",
+      "SO2_NO2_ratio",
+      "Hour",
+      "Is_Morning_Peak",
+      "Is_Evening_Peak",
+      "Season",
+      "WS_category"
+    ],
+    "STATIONS": {
+      "东阳环保大楼": {
+        "air_sn": null,
+        "distance": 3.055,
+        "azimuth": 151.964
+      },
+      "广厦学院": {
+        "air_sn": null,
+        "distance": 2.262,
+        "azimuth": 209.597
+      }
+    },
+    "REGION_A": {
+      "min": 136.964,
+      "max": 166.964,
+      "center": 151.964
+    },
+    "REGION_B": {
+      "min": 194.597,
+      "max": 224.597,
+      "center": 209.597
+    },
+    "HARDWARE_PARAMS": {
+      "detector_quantum_efficiency": 0.1
+    },
+    "MOLECULAR_LIDAR_RATIO": 2.6666666666666665,
+    "USE_SEGMENTED_INVERSION": null
+  },
+  "files": {
+    "pretrained": {
+      "file": "pretrained_combined.pth",
+      "sha256": "请用真实文件的sha256替换"
+    },
+    "normalization": {
+      "file": "normalization.json",
+      "sha256": "请用真实文件的sha256替换"
+    },
+    "calibration": {
+      "file": "calibration.json",
+      "sha256": "请用真实文件的sha256替换"
+    },
+    "blocked": {
+      "file": "blocked_angles.json",
+      "sha256": "请用真实文件的sha256替换"
+    }
+  }
+}

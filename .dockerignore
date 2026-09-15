@@ -1,0 +1,13 @@
+.env
+.git
+.pytest_cache
+__pycache__
+*.py[cod]
+.venv
+tests
+examples
+archive
+model_bundle
+bundle_templates
+local_test_output.json
+*.md

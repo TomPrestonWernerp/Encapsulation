@@ -1,0 +1,19 @@
+.env
+.venv/
+.pytest_cache/
+__pycache__/
+*.py[cod]
+output*.json
+# Large local comparison payloads and per-period service responses are test artifacts.
+output/actual-*/
+output/comparison-actual*/
+output/*-latest*.json
+output/*-retry*.json
+output/comparison-live-*.json
+output/reference-comparison-*.json
+!output/reference-comparison-30.json
+output/pdf/
+local_test_output.json
+model_bundle/*.pth
+examples/generated/
+*.log

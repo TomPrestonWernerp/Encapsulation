@@ -1,0 +1,9 @@
+[
+  {
+    "WeatherSN": "WEATHER_DONGYANG",
+    "PeriodId": "20250801000501_84",
+    "Date": "2025-08-01T00:05:00+08:00",
+    "WeatherArray": ["temperature", "relative_humidity", "wind_speed", "wind_direction"],
+    "ValueArray": [31.2, 68, 1.7, 75]
+  }
+]

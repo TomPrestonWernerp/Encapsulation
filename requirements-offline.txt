@@ -1,0 +1,2 @@
+# Optional utilities for trusted offline artifact export. Not required by the HTTP runtime.
+openpyxl==3.1.5
