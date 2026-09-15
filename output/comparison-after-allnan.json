@@ -1,0 +1,123 @@
+{
+  "dataset_root": "D:\\E\\浙江省环境科技项目\\基于扫描激光雷达与物理引导机器学习的大气颗粒物浓度网格化反演方法与系统\\输入输出数据\\输入输出数据",
+  "source_profile": {
+    "raw_files": 2313,
+    "reference_output_files": 2261,
+    "paired_periods": 2261,
+    "raw_without_reference_output": 52,
+    "reference_without_raw": 0,
+    "eligible_paired_periods": 1961,
+    "air": {
+      "workbook": "D:\\E\\浙江省环境科技项目\\基于扫描激光雷达与物理引导机器学习的大气颗粒物浓度网格化反演方法与系统\\输入输出数据\\输入输出数据\\1输入数据\\2空气质量数据\\东阳环保大楼小时污染物时序2025-04-01 00~2026-04-30 23.xlsx",
+      "rows": 18960,
+      "duplicate_station_hours": 0,
+      "missing_measurements": 1403,
+      "pm25_gt_pm10_rows": 203
+    },
+    "weather": {
+      "workbook": "D:\\E\\浙江省环境科技项目\\基于扫描激光雷达与物理引导机器学习的大气颗粒物浓度网格化反演方法与系统\\输入输出数据\\输入输出数据\\1输入数据\\3气象数据\\气象站点数据报表.xlsx",
+      "rows": 9467,
+      "duplicate_hours": 0,
+      "missing_measurements": 0
+    }
+  },
+  "selection": {
+    "method": "explicit",
+    "requested_cases": 1,
+    "deduplicate_policy": "keep-first",
+    "emulate_original_air_loader": false,
+    "emulate_missing_weather": false
+  },
+  "comparison": {
+    "completed_cases": 1,
+    "matches_within_serialization_tolerance": 0,
+    "failed_cases": [],
+    "duplicate_rays_removed": 3,
+    "row_shape_mismatches": 0,
+    "value_shape_mismatches": 0,
+    "angle_max_abs_error": 0.0,
+    "distance_max_abs_error": 0.0,
+    "metrics": {
+      "AlphaArray": {
+        "values_compared": 110889,
+        "expected_nulls": 14111,
+        "actual_nulls": 4500,
+        "mask_mismatches": 9611,
+        "mae": 0.022376378179988655,
+        "rmse": 0.064541505712635,
+        "max_abs_error": 0.9027999999999999,
+        "outside_tolerance": 90916
+      },
+      "PM25Array": {
+        "values_compared": 110889,
+        "expected_nulls": 14111,
+        "actual_nulls": 4500,
+        "mask_mismatches": 9611,
+        "mae": 5.565743074606047,
+        "rmse": 16.238315555591804,
+        "max_abs_error": 241.73340000000002,
+        "outside_tolerance": 92932
+      },
+      "PM10Array": {
+        "values_compared": 110889,
+        "expected_nulls": 14111,
+        "actual_nulls": 4500,
+        "mask_mismatches": 9611,
+        "mae": 12.840554818783469,
+        "rmse": 37.20399960665215,
+        "max_abs_error": 535.8086000000001,
+        "outside_tolerance": 92985
+      }
+    }
+  },
+  "performance": {
+    "api_seconds": {
+      "min": 2.0922797999992326,
+      "median": 2.0922797999992326,
+      "p95": 2.0922797999992326,
+      "max": 2.0922797999992326
+    },
+    "server_processing_ms": {
+      "min": 1714.4,
+      "median": 1714.4,
+      "p95": 1714.4,
+      "max": 1714.4
+    },
+    "request_bytes": {
+      "min": 2068083.0,
+      "median": 2068083.0,
+      "p95": 2068083.0,
+      "max": 2068083.0
+    },
+    "response_bytes": {
+      "min": 3626788.0,
+      "median": 3626788.0,
+      "p95": 3626788.0,
+      "max": 3626788.0
+    }
+  },
+  "cases": [
+    {
+      "period": "20251101000544",
+      "matches_within_serialization_tolerance": false,
+      "raw_rays": 490,
+      "submitted_rays": 487,
+      "duplicate_rays_removed": 3,
+      "api_seconds": 2.0922797999992326,
+      "processing_ms": 1714.4,
+      "valid_cells": 120500,
+      "reference_axis": {
+        "angle_first": -90.0,
+        "angle_last": 270.0,
+        "distance_first": 0.0,
+        "distance_last": 7.5
+      },
+      "service_axis": {
+        "angle_first": -90.0,
+        "angle_last": 270.0,
+        "distance_first": 0.0,
+        "distance_last": 7.5
+      }
+    }
+  ]
+}

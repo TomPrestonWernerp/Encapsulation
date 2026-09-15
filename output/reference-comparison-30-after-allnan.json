@@ -1,0 +1,761 @@
+{
+  "dataset_root": "D:\\E\\浙江省环境科技项目\\基于扫描激光雷达与物理引导机器学习的大气颗粒物浓度网格化反演方法与系统\\输入输出数据\\输入输出数据",
+  "source_profile": {
+    "raw_files": 2313,
+    "reference_output_files": 2261,
+    "paired_periods": 2261,
+    "raw_without_reference_output": 52,
+    "reference_without_raw": 0,
+    "eligible_paired_periods": 1961,
+    "air": {
+      "workbook": "D:\\E\\浙江省环境科技项目\\基于扫描激光雷达与物理引导机器学习的大气颗粒物浓度网格化反演方法与系统\\输入输出数据\\输入输出数据\\1输入数据\\2空气质量数据\\东阳环保大楼小时污染物时序2025-04-01 00~2026-04-30 23.xlsx",
+      "rows": 18960,
+      "duplicate_station_hours": 0,
+      "missing_measurements": 1403,
+      "pm25_gt_pm10_rows": 203
+    },
+    "weather": {
+      "workbook": "D:\\E\\浙江省环境科技项目\\基于扫描激光雷达与物理引导机器学习的大气颗粒物浓度网格化反演方法与系统\\输入输出数据\\输入输出数据\\1输入数据\\3气象数据\\气象站点数据报表.xlsx",
+      "rows": 9467,
+      "duplicate_hours": 0,
+      "missing_measurements": 0
+    }
+  },
+  "selection": {
+    "method": "evenly-spaced-over-eligible-periods",
+    "requested_cases": 30,
+    "deduplicate_policy": "keep-first",
+    "emulate_original_air_loader": false,
+    "emulate_missing_weather": false
+  },
+  "comparison": {
+    "completed_cases": 30,
+    "matches_within_serialization_tolerance": 0,
+    "failed_cases": [],
+    "duplicate_rays_removed": 36,
+    "row_shape_mismatches": 0,
+    "value_shape_mismatches": 0,
+    "angle_max_abs_error": 0.0,
+    "distance_max_abs_error": 0.0,
+    "metrics": {
+      "AlphaArray": {
+        "values_compared": 3317073,
+        "expected_nulls": 432927,
+        "actual_nulls": 135000,
+        "mask_mismatches": 297927,
+        "mae": 0.09910697663273388,
+        "rmse": 0.28209019389785195,
+        "max_abs_error": 6.6989,
+        "outside_tolerance": 2758639
+      },
+      "PM25Array": {
+        "values_compared": 3317073,
+        "expected_nulls": 432927,
+        "actual_nulls": 135000,
+        "mask_mismatches": 297927,
+        "mae": 24.61990109801337,
+        "rmse": 76.61468110824089,
+        "max_abs_error": 3105.2612999999997,
+        "outside_tolerance": 2796671
+      },
+      "PM10Array": {
+        "values_compared": 3317073,
+        "expected_nulls": 432927,
+        "actual_nulls": 135000,
+        "mask_mismatches": 297927,
+        "mae": 44.006679379859314,
+        "rmse": 129.66149153403995,
+        "max_abs_error": 5143.6563,
+        "outside_tolerance": 2797311
+      }
+    }
+  },
+  "performance": {
+    "api_seconds": {
+      "min": 1.505368999998609,
+      "median": 1.643591899999592,
+      "p95": 2.001825100000133,
+      "max": 2.2218952999974135
+    },
+    "server_processing_ms": {
+      "min": 1296.41,
+      "median": 1378.57,
+      "p95": 1518.88,
+      "max": 1540.61
+    },
+    "request_bytes": {
+      "min": 2015942.0,
+      "median": 2092008.0,
+      "p95": 2250807.0,
+      "max": 2270288.0
+    },
+    "response_bytes": {
+      "min": 3557081.0,
+      "median": 3655100.0,
+      "p95": 3753887.0,
+      "max": 3792187.0
+    }
+  },
+  "cases": [
+    {
+      "period": "20251101000544",
+      "matches_within_serialization_tolerance": false,
+      "raw_rays": 490,
+      "submitted_rays": 487,
+      "duplicate_rays_removed": 3,
+      "api_seconds": 2.2218952999974135,
+      "processing_ms": 1451.14,
+      "valid_cells": 120500,
+      "reference_axis": {
+        "angle_first": -90.0,
+        "angle_last": 270.0,
+        "distance_first": 0.0,
+        "distance_last": 7.5
+      },
+      "service_axis": {
+        "angle_first": -90.0,
+        "angle_last": 270.0,
+        "distance_first": 0.0,
+        "distance_last": 7.5
+      }
+    },
+    {
+      "period": "20251101095426",
+      "matches_within_serialization_tolerance": false,
+      "raw_rays": 490,
+      "submitted_rays": 486,
+      "duplicate_rays_removed": 4,
+      "api_seconds": 1.881375199998729,
+      "processing_ms": 1518.88,
+      "valid_cells": 120500,
+      "reference_axis": {
+        "angle_first": -90.0,
+        "angle_last": 270.0,
+        "distance_first": 0.0,
+        "distance_last": 7.5
+      },
+      "service_axis": {
+        "angle_first": -90.0,
+        "angle_last": 270.0,
+        "distance_first": 0.0,
+        "distance_last": 7.5
+      }
+    },
+    {
+      "period": "20251101192343",
+      "matches_within_serialization_tolerance": false,
+      "raw_rays": 490,
+      "submitted_rays": 489,
+      "duplicate_rays_removed": 1,
+      "api_seconds": 1.8618640999993659,
+      "processing_ms": 1510.85,
+      "valid_cells": 120500,
+      "reference_axis": {
+        "angle_first": -90.0,
+        "angle_last": 270.0,
+        "distance_first": 0.0,
+        "distance_last": 7.5
+      },
+      "service_axis": {
+        "angle_first": -90.0,
+        "angle_last": 270.0,
+        "distance_first": 0.0,
+        "distance_last": 7.5
+      }
+    },
+    {
+      "period": "20251102050131",
+      "matches_within_serialization_tolerance": false,
+      "raw_rays": 492,
+      "submitted_rays": 489,
+      "duplicate_rays_removed": 3,
+      "api_seconds": 2.001825100000133,
+      "processing_ms": 1540.61,
+      "valid_cells": 120500,
+      "reference_axis": {
+        "angle_first": -90.0,
+        "angle_last": 270.0,
+        "distance_first": 0.0,
+        "distance_last": 7.5
+      },
+      "service_axis": {
+        "angle_first": -90.0,
+        "angle_last": 270.0,
+        "distance_first": 0.0,
+        "distance_last": 7.5
+      }
+    },
+    {
+      "period": "20251102143051",
+      "matches_within_serialization_tolerance": false,
+      "raw_rays": 490,
+      "submitted_rays": 488,
+      "duplicate_rays_removed": 2,
+      "api_seconds": 1.9382502999978897,
+      "processing_ms": 1388.31,
+      "valid_cells": 120500,
+      "reference_axis": {
+        "angle_first": -90.0,
+        "angle_last": 270.0,
+        "distance_first": 0.0,
+        "distance_last": 7.5
+      },
+      "service_axis": {
+        "angle_first": -90.0,
+        "angle_last": 270.0,
+        "distance_first": 0.0,
+        "distance_last": 7.5
+      }
+    },
+    {
+      "period": "20251103000843",
+      "matches_within_serialization_tolerance": false,
+      "raw_rays": 491,
+      "submitted_rays": 491,
+      "duplicate_rays_removed": 0,
+      "api_seconds": 1.7483763999989606,
+      "processing_ms": 1433.73,
+      "valid_cells": 120500,
+      "reference_axis": {
+        "angle_first": -90.0,
+        "angle_last": 270.0,
+        "distance_first": 0.0,
+        "distance_last": 7.5
+      },
+      "service_axis": {
+        "angle_first": -90.0,
+        "angle_last": 270.0,
+        "distance_first": 0.0,
+        "distance_last": 7.5
+      }
+    },
+    {
+      "period": "20251103145635",
+      "matches_within_serialization_tolerance": false,
+      "raw_rays": 491,
+      "submitted_rays": 491,
+      "duplicate_rays_removed": 0,
+      "api_seconds": 1.7553947000014887,
+      "processing_ms": 1469.61,
+      "valid_cells": 120500,
+      "reference_axis": {
+        "angle_first": -90.0,
+        "angle_last": 270.0,
+        "distance_first": 0.0,
+        "distance_last": 7.5
+      },
+      "service_axis": {
+        "angle_first": -90.0,
+        "angle_last": 270.0,
+        "distance_first": 0.0,
+        "distance_last": 7.5
+      }
+    },
+    {
+      "period": "20251104002558",
+      "matches_within_serialization_tolerance": false,
+      "raw_rays": 490,
+      "submitted_rays": 489,
+      "duplicate_rays_removed": 1,
+      "api_seconds": 1.5275021999987075,
+      "processing_ms": 1296.41,
+      "valid_cells": 120500,
+      "reference_axis": {
+        "angle_first": -90.0,
+        "angle_last": 270.0,
+        "distance_first": 0.0,
+        "distance_last": 7.5
+      },
+      "service_axis": {
+        "angle_first": -90.0,
+        "angle_last": 270.0,
+        "distance_first": 0.0,
+        "distance_last": 7.5
+      }
+    },
+    {
+      "period": "20251104150213",
+      "matches_within_serialization_tolerance": false,
+      "raw_rays": 491,
+      "submitted_rays": 491,
+      "duplicate_rays_removed": 0,
+      "api_seconds": 1.615550099999382,
+      "processing_ms": 1312.1,
+      "valid_cells": 120500,
+      "reference_axis": {
+        "angle_first": -90.0,
+        "angle_last": 270.0,
+        "distance_first": 0.0,
+        "distance_last": 7.5
+      },
+      "service_axis": {
+        "angle_first": -90.0,
+        "angle_last": 270.0,
+        "distance_first": 0.0,
+        "distance_last": 7.5
+      }
+    },
+    {
+      "period": "20251105003132",
+      "matches_within_serialization_tolerance": false,
+      "raw_rays": 490,
+      "submitted_rays": 486,
+      "duplicate_rays_removed": 4,
+      "api_seconds": 1.6173450999995111,
+      "processing_ms": 1375.57,
+      "valid_cells": 120500,
+      "reference_axis": {
+        "angle_first": -90.0,
+        "angle_last": 270.0,
+        "distance_first": 0.0,
+        "distance_last": 7.5
+      },
+      "service_axis": {
+        "angle_first": -90.0,
+        "angle_last": 270.0,
+        "distance_first": 0.0,
+        "distance_last": 7.5
+      }
+    },
+    {
+      "period": "20251105101656",
+      "matches_within_serialization_tolerance": false,
+      "raw_rays": 492,
+      "submitted_rays": 492,
+      "duplicate_rays_removed": 0,
+      "api_seconds": 1.5999112000026798,
+      "processing_ms": 1410.96,
+      "valid_cells": 120500,
+      "reference_axis": {
+        "angle_first": -90.0,
+        "angle_last": 270.0,
+        "distance_first": 0.0,
+        "distance_last": 7.5
+      },
+      "service_axis": {
+        "angle_first": -90.0,
+        "angle_last": 270.0,
+        "distance_first": 0.0,
+        "distance_last": 7.5
+      }
+    },
+    {
+      "period": "20251105204542",
+      "matches_within_serialization_tolerance": false,
+      "raw_rays": 491,
+      "submitted_rays": 490,
+      "duplicate_rays_removed": 1,
+      "api_seconds": 1.7968827999975474,
+      "processing_ms": 1516.01,
+      "valid_cells": 120500,
+      "reference_axis": {
+        "angle_first": -90.0,
+        "angle_last": 270.0,
+        "distance_first": 0.0,
+        "distance_last": 7.5
+      },
+      "service_axis": {
+        "angle_first": -90.0,
+        "angle_last": 270.0,
+        "distance_first": 0.0,
+        "distance_last": 7.5
+      }
+    },
+    {
+      "period": "20251106062739",
+      "matches_within_serialization_tolerance": false,
+      "raw_rays": 491,
+      "submitted_rays": 491,
+      "duplicate_rays_removed": 0,
+      "api_seconds": 1.643591899999592,
+      "processing_ms": 1425.8,
+      "valid_cells": 120500,
+      "reference_axis": {
+        "angle_first": -90.0,
+        "angle_last": 270.0,
+        "distance_first": 0.0,
+        "distance_last": 7.5
+      },
+      "service_axis": {
+        "angle_first": -90.0,
+        "angle_last": 270.0,
+        "distance_first": 0.0,
+        "distance_last": 7.5
+      }
+    },
+    {
+      "period": "20251110160210",
+      "matches_within_serialization_tolerance": false,
+      "raw_rays": 492,
+      "submitted_rays": 492,
+      "duplicate_rays_removed": 0,
+      "api_seconds": 1.6902549999977055,
+      "processing_ms": 1458.6,
+      "valid_cells": 120500,
+      "reference_axis": {
+        "angle_first": -90.0,
+        "angle_last": 270.0,
+        "distance_first": 0.0,
+        "distance_last": 7.5
+      },
+      "service_axis": {
+        "angle_first": -90.0,
+        "angle_last": 270.0,
+        "distance_first": 0.0,
+        "distance_last": 7.5
+      }
+    },
+    {
+      "period": "20251111013127",
+      "matches_within_serialization_tolerance": false,
+      "raw_rays": 489,
+      "submitted_rays": 484,
+      "duplicate_rays_removed": 5,
+      "api_seconds": 1.6743776000002981,
+      "processing_ms": 1384.27,
+      "valid_cells": 120500,
+      "reference_axis": {
+        "angle_first": -90.0,
+        "angle_last": 270.0,
+        "distance_first": 0.0,
+        "distance_last": 7.5
+      },
+      "service_axis": {
+        "angle_first": -90.0,
+        "angle_last": 270.0,
+        "distance_first": 0.0,
+        "distance_last": 7.5
+      }
+    },
+    {
+      "period": "20251111211151",
+      "matches_within_serialization_tolerance": false,
+      "raw_rays": 491,
+      "submitted_rays": 491,
+      "duplicate_rays_removed": 0,
+      "api_seconds": 1.5461982999986503,
+      "processing_ms": 1351.55,
+      "valid_cells": 120500,
+      "reference_axis": {
+        "angle_first": -90.0,
+        "angle_last": 270.0,
+        "distance_first": 0.0,
+        "distance_last": 7.5
+      },
+      "service_axis": {
+        "angle_first": -90.0,
+        "angle_last": 270.0,
+        "distance_first": 0.0,
+        "distance_last": 7.5
+      }
+    },
+    {
+      "period": "20251112064405",
+      "matches_within_serialization_tolerance": false,
+      "raw_rays": 490,
+      "submitted_rays": 488,
+      "duplicate_rays_removed": 2,
+      "api_seconds": 1.5378698000022268,
+      "processing_ms": 1369.78,
+      "valid_cells": 120500,
+      "reference_axis": {
+        "angle_first": -90.0,
+        "angle_last": 270.0,
+        "distance_first": 0.0,
+        "distance_last": 7.5
+      },
+      "service_axis": {
+        "angle_first": -90.0,
+        "angle_last": 270.0,
+        "distance_first": 0.0,
+        "distance_last": 7.5
+      }
+    },
+    {
+      "period": "20251112162918",
+      "matches_within_serialization_tolerance": false,
+      "raw_rays": 490,
+      "submitted_rays": 488,
+      "duplicate_rays_removed": 2,
+      "api_seconds": 1.6600837000005413,
+      "processing_ms": 1395.31,
+      "valid_cells": 120500,
+      "reference_axis": {
+        "angle_first": -90.0,
+        "angle_last": 270.0,
+        "distance_first": 0.0,
+        "distance_last": 7.5
+      },
+      "service_axis": {
+        "angle_first": -90.0,
+        "angle_last": 270.0,
+        "distance_first": 0.0,
+        "distance_last": 7.5
+      }
+    },
+    {
+      "period": "20251113020706",
+      "matches_within_serialization_tolerance": false,
+      "raw_rays": 490,
+      "submitted_rays": 488,
+      "duplicate_rays_removed": 2,
+      "api_seconds": 1.5649937999987742,
+      "processing_ms": 1378.57,
+      "valid_cells": 120500,
+      "reference_axis": {
+        "angle_first": -90.0,
+        "angle_last": 270.0,
+        "distance_first": 0.0,
+        "distance_last": 7.5
+      },
+      "service_axis": {
+        "angle_first": -90.0,
+        "angle_last": 270.0,
+        "distance_first": 0.0,
+        "distance_last": 7.5
+      }
+    },
+    {
+      "period": "20251113114538",
+      "matches_within_serialization_tolerance": false,
+      "raw_rays": 491,
+      "submitted_rays": 491,
+      "duplicate_rays_removed": 0,
+      "api_seconds": 1.5100883999984944,
+      "processing_ms": 1337.36,
+      "valid_cells": 120500,
+      "reference_axis": {
+        "angle_first": -90.0,
+        "angle_last": 270.0,
+        "distance_first": 0.0,
+        "distance_last": 7.5
+      },
+      "service_axis": {
+        "angle_first": -90.0,
+        "angle_last": 270.0,
+        "distance_first": 0.0,
+        "distance_last": 7.5
+      }
+    },
+    {
+      "period": "20251113212328",
+      "matches_within_serialization_tolerance": false,
+      "raw_rays": 490,
+      "submitted_rays": 489,
+      "duplicate_rays_removed": 1,
+      "api_seconds": 1.564859099999012,
+      "processing_ms": 1373.13,
+      "valid_cells": 120500,
+      "reference_axis": {
+        "angle_first": -90.0,
+        "angle_last": 270.0,
+        "distance_first": 0.0,
+        "distance_last": 7.5
+      },
+      "service_axis": {
+        "angle_first": -90.0,
+        "angle_last": 270.0,
+        "distance_first": 0.0,
+        "distance_last": 7.5
+      }
+    },
+    {
+      "period": "20251114065452",
+      "matches_within_serialization_tolerance": false,
+      "raw_rays": 491,
+      "submitted_rays": 490,
+      "duplicate_rays_removed": 1,
+      "api_seconds": 1.6265956999995979,
+      "processing_ms": 1354.39,
+      "valid_cells": 120500,
+      "reference_axis": {
+        "angle_first": -90.0,
+        "angle_last": 270.0,
+        "distance_first": 0.0,
+        "distance_last": 7.5
+      },
+      "service_axis": {
+        "angle_first": -90.0,
+        "angle_last": 270.0,
+        "distance_first": 0.0,
+        "distance_last": 7.5
+      }
+    },
+    {
+      "period": "20251114163240",
+      "matches_within_serialization_tolerance": false,
+      "raw_rays": 490,
+      "submitted_rays": 489,
+      "duplicate_rays_removed": 1,
+      "api_seconds": 1.505368999998609,
+      "processing_ms": 1320.27,
+      "valid_cells": 120500,
+      "reference_axis": {
+        "angle_first": -90.0,
+        "angle_last": 270.0,
+        "distance_first": 0.0,
+        "distance_last": 7.5
+      },
+      "service_axis": {
+        "angle_first": -90.0,
+        "angle_last": 270.0,
+        "distance_first": 0.0,
+        "distance_last": 7.5
+      }
+    },
+    {
+      "period": "20251115020200",
+      "matches_within_serialization_tolerance": false,
+      "raw_rays": 492,
+      "submitted_rays": 492,
+      "duplicate_rays_removed": 0,
+      "api_seconds": 1.5955681999985245,
+      "processing_ms": 1366.75,
+      "valid_cells": 120500,
+      "reference_axis": {
+        "angle_first": -90.0,
+        "angle_last": 270.0,
+        "distance_first": 0.0,
+        "distance_last": 7.5
+      },
+      "service_axis": {
+        "angle_first": -90.0,
+        "angle_last": 270.0,
+        "distance_first": 0.0,
+        "distance_last": 7.5
+      }
+    },
+    {
+      "period": "20251115114623",
+      "matches_within_serialization_tolerance": false,
+      "raw_rays": 492,
+      "submitted_rays": 492,
+      "duplicate_rays_removed": 0,
+      "api_seconds": 1.6925497000011092,
+      "processing_ms": 1411.09,
+      "valid_cells": 120500,
+      "reference_axis": {
+        "angle_first": -90.0,
+        "angle_last": 270.0,
+        "distance_first": 0.0,
+        "distance_last": 7.5
+      },
+      "service_axis": {
+        "angle_first": -90.0,
+        "angle_last": 270.0,
+        "distance_first": 0.0,
+        "distance_last": 7.5
+      }
+    },
+    {
+      "period": "20251115214315",
+      "matches_within_serialization_tolerance": false,
+      "raw_rays": 490,
+      "submitted_rays": 490,
+      "duplicate_rays_removed": 0,
+      "api_seconds": 1.559827299999597,
+      "processing_ms": 1377.79,
+      "valid_cells": 120500,
+      "reference_axis": {
+        "angle_first": -90.0,
+        "angle_last": 270.0,
+        "distance_first": 0.0,
+        "distance_last": 7.5
+      },
+      "service_axis": {
+        "angle_first": -90.0,
+        "angle_last": 270.0,
+        "distance_first": 0.0,
+        "distance_last": 7.5
+      }
+    },
+    {
+      "period": "20251116071803",
+      "matches_within_serialization_tolerance": false,
+      "raw_rays": 490,
+      "submitted_rays": 488,
+      "duplicate_rays_removed": 2,
+      "api_seconds": 1.5330859000023338,
+      "processing_ms": 1317.9,
+      "valid_cells": 120500,
+      "reference_axis": {
+        "angle_first": -90.0,
+        "angle_last": 270.0,
+        "distance_first": 0.0,
+        "distance_last": 7.5
+      },
+      "service_axis": {
+        "angle_first": -90.0,
+        "angle_last": 270.0,
+        "distance_first": 0.0,
+        "distance_last": 7.5
+      }
+    },
+    {
+      "period": "20251117060134",
+      "matches_within_serialization_tolerance": false,
+      "raw_rays": 490,
+      "submitted_rays": 489,
+      "duplicate_rays_removed": 1,
+      "api_seconds": 1.6913506999990204,
+      "processing_ms": 1314.23,
+      "valid_cells": 120500,
+      "reference_axis": {
+        "angle_first": -90.0,
+        "angle_last": 270.0,
+        "distance_first": 0.0,
+        "distance_last": 7.5
+      },
+      "service_axis": {
+        "angle_first": -90.0,
+        "angle_last": 270.0,
+        "distance_first": 0.0,
+        "distance_last": 7.5
+      }
+    },
+    {
+      "period": "20251117223115",
+      "matches_within_serialization_tolerance": false,
+      "raw_rays": 490,
+      "submitted_rays": 490,
+      "duplicate_rays_removed": 0,
+      "api_seconds": 1.695079799999803,
+      "processing_ms": 1347.88,
+      "valid_cells": 120500,
+      "reference_axis": {
+        "angle_first": -90.0,
+        "angle_last": 270.0,
+        "distance_first": 0.0,
+        "distance_last": 7.5
+      },
+      "service_axis": {
+        "angle_first": -90.0,
+        "angle_last": 270.0,
+        "distance_first": 0.0,
+        "distance_last": 7.5
+      }
+    },
+    {
+      "period": "20251118085135",
+      "matches_within_serialization_tolerance": false,
+      "raw_rays": 490,
+      "submitted_rays": 490,
+      "duplicate_rays_removed": 0,
+      "api_seconds": 1.526558900000964,
+      "processing_ms": 1335.49,
+      "valid_cells": 120500,
+      "reference_axis": {
+        "angle_first": -90.0,
+        "angle_last": 270.0,
+        "distance_first": 0.0,
+        "distance_last": 7.5
+      },
+      "service_axis": {
+        "angle_first": -90.0,
+        "angle_last": 270.0,
+        "distance_first": 0.0,
+        "distance_last": 7.5
+      }
+    }
+  ]
+}

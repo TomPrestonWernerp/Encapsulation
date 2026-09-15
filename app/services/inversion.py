@@ -198,8 +198,17 @@ class OriginalRuntime:
             raise ComputationError("原算法未返回网格")
         # The delivered reference JSON converts invalid values from the three
         # model grids. It does not reapply FeatureFusion's larger correction
-        # mask after GridInversion has produced a value.
+        # mask after GridInversion has produced a value.  One exception is a
+        # physically unobservable ray: if every corrected gate is non-finite,
+        # the source implementation's NaN-to-small-value preprocessing must
+        # not turn that ray into a fabricated finite concentration.  The
+        # reference grids consistently keep those all-NaN rays as null.  Keep
+        # partial-occlusion handling in the original source (rather than
+        # guessing a mask from the supplied fixtures).
         invalid = np.zeros_like(corrected, dtype=bool)
+        all_nan_rays = ~np.isfinite(corrected).any(axis=0)
+        if np.any(all_nan_rays):
+            invalid[:, all_nan_rays] = True
         response = serialize_grid(result, invalid, precision, output_distances=native)
         valid_cells = sum(v is not None for row in response for v in row["AlphaArray"])
         if not valid_cells:
@@ -208,6 +217,8 @@ class OriginalRuntime:
             "模型结果中的非有限值、负值及整列反演失败位置输出 null；null 不是零浓度。",
             "本接口执行提供的原算法，结果精度仍须由算法方以配对真实样本验收。",
         ]
+        if np.any(all_nan_rays):
+            warnings.append(f"检测到 {int(all_nan_rays.sum())} 条整列无有效校正信号，已按不可观测射线输出 null。")
         if not manifest.reviewed_by_algorithm_owner:
             warnings.append("当前部署已通过源码、资产和运行兼容性验证，但 manifest 中登记的算法口径假设尚未由算法方逐项签字确认。")
         if not aligned:

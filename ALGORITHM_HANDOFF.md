@@ -10,6 +10,7 @@
 4. **遮挡映射**：交付JSON有12个 `blocked_angles` 不属于任何 `occlusion_intervals_geo`。当前服务显式复现原04默认0.3km遮挡起点，请确认或补齐区间。
 5. **站点设备映射**：雷达暂用实际 `DONGY_322100_03_03`；另外三个稳定接口标识为 `AIR_DONGYANG_ENV_BUILDING`、`AIR_GUANGSHA_COLLEGE`、`WEATHER_DONGYANG`。请提供上游真实编号后替换。
 6. **验收样本**：请提供至少一组同周期完整RAW、真实站点/气象输入和预期三数组结果，注明允许误差。已有20251117文件是输出，没有配套RAW和输入，因此不能做逐格回归。
+7. **参考结果生成版本（当前阻塞项）**：对20251101000544和20251117010011逐格回放后，现有 `算法代码/GridInversion_09.py` 的输入校正、网络参数、站点精调剖面均已对齐，但网格反演有限值和部分遮挡 null 掩码仍不一致。交付 PKL 还包含 `case_A_count`、`case_B_count` 等当前源码未生成的字段，说明参考结果由另一版本或额外后处理生成。请提供生成 `grid_inversion_pretrain*.pkl` 和 JSON 的实际源码快照（含提交号/压缩包校验值），否则不能安全修改物理计算去“拟合”参考文件。
 
 ## 不同地区模型的补充交付要求
 
@@ -28,6 +29,20 @@ python -m scripts.export_statistics \
 ```
 
 注意：pickle可执行代码，只能处理确认可信来源的文件，不能接收第三方接口上传。转换不会训练模型，也不会补造缺失统计量。
+
+**可直接转发给算法方的核对请求**
+
+```text
+请提供生成 grid_inversion_pretrain.pkl（以及 20251117/*.json）的完整、可运行版本：
+1) 实际调用的 GridInversion_09.py 和批处理入口；
+2) PKL 到 JSON 的导出脚本；
+3) 实际使用的 config.py；
+4) requirements.txt 或 conda environment；
+5) 代码版本号/提交号和文件 SHA256。
+
+当前收到的 GridInversion_09.py 与参考结果不是同一生成版本：参考记录有
+case_A_count、case_B_count，现有源码没有。我们已核对输入 RAW 插值、遮挡校正信号、站点特征、归一化和模型参数；差异集中在网格反演分支及部分遮挡值处理。请不要只补发输出文件，需要补发生成代码和依赖环境。
+```
 
 随后按 bundle_templates/manifest.example.json 填写模型清单，把真实资产放 model_bundle，用 `sha256sum model_bundle/*.json model_bundle/*.pth` 获取散列并填写。选择模式、确认算法口径后才将 reviewed_by_algorithm_owner 设为 true。运行 `python -m scripts.check_bundle` 检查。
 

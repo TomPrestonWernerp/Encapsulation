@@ -17,3 +17,5 @@ local_test_output.json
 model_bundle/*.pth
 examples/generated/
 *.log
+# Local forensic NumPy snapshots; never deploy or commit them.
+tmp/*.npz
