@@ -77,7 +77,10 @@ class OriginalRuntime:
     def __init__(self, directory: str):
         self.manifest, self.assets, self.paths, self.bundle_sha = load_bundle(directory)
         import torch
-        threads = int(os.getenv("TORCH_NUM_THREADS", "2"))
+        # The 0917 config fixes PyTorch CPU inference to four threads.  Keep
+        # the same reduction path so the rounded four-decimal output matches
+        # ModelTest_11 on the reference host.
+        threads = int(os.getenv("TORCH_NUM_THREADS", "4"))
         if not 1 <= threads <= 16:
             raise BundleError("TORCH_NUM_THREADS 必须在 1..16")
         torch.set_num_threads(threads)
@@ -98,9 +101,17 @@ class OriginalRuntime:
             except RuntimeError as exc:
                 raise BundleError(f"{name} 与 GridInversion_09 网络结构不一致") from exc
             self.models[name] = model.eval()
+        # Preserve the exact runtime types stored by FeatureFusion_04 in
+        # processed_data.pkl: scalar signal statistics are numpy.float32,
+        # while the two feature-statistic vectors are ordinary Python lists.
+        # Converting the vectors to float32 changes the normalized feature
+        # tensor and is visible after four-decimal grid serialization.
+        source_normalization = self.assets["normalization"]
         self.normalization = {
-            key: np.asarray(value, dtype=np.float32) if isinstance(value, list) else value
-            for key, value in self.assets["normalization"].items()
+            "signal_mean": np.float32(source_normalization["signal_mean"]),
+            "signal_std": np.float32(source_normalization["signal_std"]),
+            "feature_mean": list(source_normalization["feature_mean"]),
+            "feature_std": list(source_normalization["feature_std"]),
         }
         self._corrector()  # Check missing calibration/mask fields before reporting ready.
 
@@ -144,7 +155,9 @@ class OriginalRuntime:
             raise InputContractError("RAW 全零，无法反演，不以默认边界值生成伪结果")
         loader = self.ff.RadarDataLoader("")
         signals = loader._interpolate_angles_only(
-            distances, np.asarray([r.HAngle for r in ordered]), np.round(raw).astype(np.int32)
+            distances,
+            np.asarray([r.HAngle for r in ordered], dtype=np.float32),
+            np.round(raw).astype(np.int32),
         )
         if signals.shape != (250, 500) or not np.any(signals > 0):
             raise ComputationError("原算法角度插值失败或有效信号为空")
@@ -171,7 +184,9 @@ class OriginalRuntime:
             features, warnings = builder.build_features(pd.Series(d), weather, str(air.Date))
             if warnings or features.shape != (19,) or not np.isfinite(features).all():
                 raise ComputationError("原算法特征构建失败，禁止用零填充缺失特征")
-            sector = extractor.extract_sector_signal(corrected, station.azimuth, sector_width=15.0)
+            sector = extractor.extract_sector_signal(
+                corrected, station.azimuth, sector_width=station.sector_width
+            )
             if sector.shape[1] < 4 or not np.any(np.isfinite(sector) & (sector > 0)):
                 raise InputContractError(f"{name} 扇区无有效信号")
             center, _ = inverter.extract_single_angle_signal_for_refine(sector, station.azimuth)
@@ -184,59 +199,40 @@ class OriginalRuntime:
             # so NumPy promotion during boundary refinement matches that path.
             setattr(inverter, f"station_pm25_{tag}", np.float32(d["PM2.5"]))
             setattr(inverter, f"station_pm10_{tag}", np.float32(d["PM10"]))
+        # Match ModelTest_11.TestGridInverter.set_frame(): the current frame's
+        # source coordinates drive station refinement and Fernald integration.
+        inverter.distances = np.asarray(distances, dtype=float)
         # Replace only the offline pkl lookup. A fresh inverter prevents cross-request station caches.
         inverter.load_station_data_for_time = MethodType(lambda instance, time: True, inverter)
         when = datetime.strptime(rays[0].PeriodId[:14], "%Y%m%d%H%M%S")
-        # The delivered offline grid_inversion_pretrain.pkl proves that 09 used
-        # the first 250 RAW coordinates (-0.24..7.23 km for this device) during
-        # the physical inversion.  Its later JSON export labels the 250 values
-        # with the canonical 0..RADAR_RANGE grid. Preserve both historical
-        # behaviours explicitly: source coordinates for calculation, canonical
-        # coordinates for the public result.
         result = inverter.run_grid_inversion({"radar_signal": corrected, "distances": distances}, when)
         if result is None:
             raise ComputationError("原算法未返回网格")
-        # The delivered reference JSON converts invalid values from the three
-        # model grids. It does not reapply FeatureFusion's larger correction
-        # mask after GridInversion has produced a value.  One exception is a
-        # physically unobservable ray: if every corrected gate is non-finite,
-        # the source implementation's NaN-to-small-value preprocessing must
-        # not turn that ray into a fabricated finite concentration.  The
-        # reference grids consistently keep those all-NaN rays as null.  Keep
-        # partial-occlusion handling in the original source (rather than
-        # guessing a mask from the supplied fixtures).
-        invalid = np.zeros_like(corrected, dtype=bool)
-        all_nan_rays = ~np.isfinite(corrected).any(axis=0)
-        if np.any(all_nan_rays):
-            invalid[:, all_nan_rays] = True
-        response = serialize_grid(result, invalid, precision, output_distances=native)
+        response = serialize_grid(result, precision)
         valid_cells = sum(v is not None for row in response for v in row["AlphaArray"])
         if not valid_cells:
             raise ComputationError("没有可输出的有效网格")
         warnings = [*input_warnings,
-            "模型结果中的非有限值、负值及整列反演失败位置输出 null；null 不是零浓度。",
-            "本接口执行提供的原算法，结果精度仍须由算法方以配对真实样本验收。",
+            "输出按0917版 ModelTest_11 口径：仅模型网格中的 NaN 转为 null，算法产生的零值保留为0。",
         ]
-        if np.any(all_nan_rays):
-            warnings.append(f"检测到 {int(all_nan_rays.sum())} 条整列无有效校正信号，已按不可观测射线输出 null。")
         if not manifest.reviewed_by_algorithm_owner:
-            warnings.append("当前部署已通过源码、资产和运行兼容性验证，但 manifest 中登记的算法口径假设尚未由算法方逐项签字确认。")
+            warnings.append("服务已对齐0917完整算法包；接口站点编号映射仍待算法方/平台方联合确认。")
         if not aligned:
-            warnings.append("已显式启用历史混合距离口径：原脚本站点精调使用均匀轴，其他分支使用输入前250门；不得据此宣称统一0-7.5km网格。")
+            warnings.append("按0917版入口使用并输出原始帧前250个距离门，未重采样为0-7.5km均匀轴。")
         return {
             "request_id": request_id, "period_id": rays[0].PeriodId, "lidar_sn": rays[0].LidarSN,
-            "algorithm": {"engine": "original-04-09", "model_id": manifest.model_id,
+            "algorithm": {"engine": "model-test-11-compatible", "model_id": manifest.model_id,
                           "model_type": manifest.model_type, "bundle_sha256": self.bundle_sha,
                           "distance_policy": manifest.distance_policy,
                           "reviewed_by_algorithm_owner": manifest.reviewed_by_algorithm_owner,
-                          "output_mask_policy": "model-grid-invalid-v1"},
+                          "output_mask_policy": "source-nan-only-v1"},
             "grid": {"angle_count": len(response), "distance_count": len(response[0]["DistanceArray"]), "valid_cells": valid_cells,
                      "input_ray_count": len(rays), "distance_unit": "km", "alpha_unit": "km^-1",
                      "pm_unit": "ug/m^3", "angle_coordinate": "radar",
                      "yaw_angle": manifest.config.YAW_ANGLE, "timezone": "UTC+08:00",
                      "pm_decimals": precision, "alpha_decimals": precision,
                      "angle_decimals": 2, "distance_decimals": precision,
-                     "output_axis_policy": "legacy-reference-json-labels",
+                     "output_axis_policy": "source-frame-first-250",
                      "calculation_distance_first_km": float(distances[0]),
                      "calculation_distance_last_km": float(distances[-1])},
             "results": response, "warnings": warnings,
@@ -244,26 +240,14 @@ class OriginalRuntime:
         }
 
 
-def serialize_grid(result, invalid, precision, output_distances=None):
+def serialize_grid(result, precision):
     grids = [np.asarray(result[key], dtype=float).copy() for key in ("alpha_grid", "pm25_grid", "pm10_grid")]
     shape = grids[0].shape
     if len(shape) != 2 or min(shape) < 1 or any(g.shape != shape for g in grids):
         raise ComputationError("三个输出矩阵必须为相同尺寸的非空二维网格")
-    mask = np.asarray(invalid, dtype=bool).copy()
-    if mask.shape != shape:
-        raise ComputationError("输出掩码与网格尺寸不一致")
-    for g in grids:
-        mask |= ~np.isfinite(g) | (g < 0)
-    # 09 explicitly uses all-zero columns to represent failed non-station inversions.
-    failed_columns = np.all(np.logical_and.reduce([g == 0 for g in grids]), axis=0)
-    mask[:, failed_columns] = True
-    arrays = []
-    for i, g in enumerate(grids):
-        rounded = np.round(g, precision).astype(object)
-        rounded[mask] = None
-        arrays.append(rounded)
-    source_distances = result["distances"] if output_distances is None else output_distances
-    distance = np.round(np.asarray(source_distances, dtype=float), precision).tolist()
+    if any(np.isinf(g).any() for g in grids):
+        raise ComputationError("模型输出包含无穷值，无法生成标准 JSON")
+    distance = [round(float(value), precision) for value in np.asarray(result["distances"], dtype=float)]
     angles = np.asarray(result["angles"], dtype=float)
     if (np.ndim(distance) != 1 or angles.ndim != 1 or len(distance) != shape[0] or len(angles) != shape[1]
             or not np.isfinite(distance).all() or not np.isfinite(angles).all()):
@@ -271,7 +255,13 @@ def serialize_grid(result, invalid, precision, output_distances=None):
     return [
         {"Date": result["time"].strftime("%Y-%m-%d %H:%M:%S"),
          "HAngle": round(float(angle), 2), "DistanceArray": distance,
-         "AlphaArray": arrays[0][:, j].tolist(),
-         "PM25Array": arrays[1][:, j].tolist(), "PM10Array": arrays[2][:, j].tolist()}
+         "AlphaArray": _profile_to_list(grids[0][:, j], precision),
+         "PM25Array": _profile_to_list(grids[1][:, j], precision),
+         "PM10Array": _profile_to_list(grids[2][:, j], precision)}
         for j, angle in enumerate(angles)
     ]
+
+
+def _profile_to_list(profile, precision):
+    """Match ModelTest_11 exactly: NaN -> null; retain finite zero/negative values."""
+    return [None if np.isnan(value) else round(float(value), precision) for value in profile]

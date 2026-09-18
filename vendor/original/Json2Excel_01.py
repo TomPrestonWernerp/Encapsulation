@@ -196,8 +196,8 @@ def cleanup_empty_folders(target_root):
 
 
 if __name__ == "__main__":
-    source_root = r"E:\pycharm\PythonProject\Test_DY\1数据\雷达数据8-10月"
-    target_root = r"E:\pycharm\PythonProject\Test_DY\1数据\雷达数据8-10月（Excel）"
+    source_root = r"F:\2项目参与\大气所\浙江省生态环境行业领域科技项目\算法嵌入模型对接\颗粒物浓度反演封装-0916\1数据\1雷达数据\雷达数据8-10月"
+    target_root = r"F:\2项目参与\大气所\浙江省生态环境行业领域科技项目\算法嵌入模型对接\颗粒物浓度反演封装-0916\1数据\1雷达数据\雷达数据8-10月（Excel）"
 
     print(f"源目录: {source_root}")
     print(f"目标目录: {target_root}")

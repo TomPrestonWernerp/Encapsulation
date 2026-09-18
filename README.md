@@ -1,4 +1,4 @@
-# 扫描激光雷达网格反演服务 v2
+# 扫描激光雷达网格反演服务 v2.2
 
 当前已封装原算法04/09的在线调用链，三部分输入、三数组输出、固定密钥、Linux Docker部署、合同校验与测试均已实现。
 
@@ -8,7 +8,7 @@
 
 本轮以桌面文件“光量子雷达算法接口对接V1.2（环科）.pdf”为合同，当前可编辑实现文档为 [API.md](API.md)。`output` 下旧V2.0快照不再作为本次实现依据。
 
-算法方交付的 `pretrained_combined.pth`、训练归一化、标定和遮挡资产已装入本地 `model_bundle`。Git 仓库不提交 `.pth` 权重；从仓库部署时请通过安全渠道复制权重，并按 `model_bundle/README.md` 核对 SHA256。本地真实权重HTTP链路已返回500×250三数组网格，`/ready` 为200。当前仍有五项算法/平台口径以 manifest 假设运行，故不能把工程可运行等同于双方科学精度验收完成。
+算法方 0917 完整包中的 `ModelTest_11.py`、`config.py`、权重、归一化、标定和遮挡资产已全部复核。服务现与该入口使用相同的四线程 CPU 路径、运行类型和距离轴。5 个真实周期在同一Windows运行环境中与现场重跑 `ModelTest_11.py` 逐字段完全一致；Linux容器对Windows基准的跨平台最大绝对误差为0.0001，坐标和null位置完全一致。这是Windows/Linux的MKL编译后端差异，不是封装逻辑差异。随包旧预生成 JSON 在少数格点与同版本当前重跑结果不同，不再作为唯一判错基准。Git 仓库不提交 `.pth` 权重，部署时须按 `model_bundle/README.md` 核对 SHA256。
 
 ## 文档入口
 
@@ -22,8 +22,8 @@
 
 ```text
 app/                 接口、合同校验、固定密钥、原算法适配与模型包检查
-vendor/original/     10个原始脚本，逐字节留存
-vendor/provided/     新提供的config.py，留档但不直接执行
+vendor/original/     0917主要算法脚本与测试入口，逐字节留存
+vendor/provided/     0917 config.py，留档但不直接执行
 bundle_templates/   新地区模型包模板
 model_bundle/       当前东阳真实权重、归一化、标定、遮挡及清单，只读挂载
 scripts/            输入包装、模型检查、静态审计、可信pickle离线转换

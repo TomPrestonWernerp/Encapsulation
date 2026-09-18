@@ -4,15 +4,12 @@
   "lidar_sn": "DONGY_322100_03_03",
   "weather_sn": "WEATHER_DONGYANG",
   "model_type": "pretrain",
-  "distance_policy": "legacy_first_250_mixed_axes",
+  "distance_policy": "source_frame_first_250",
   "reviewed_by_algorithm_owner": false,
   "unmapped_blocked_default_km": 0.3,
   "assumptions": [
-    "The delivered config.py omits USE_SEGMENTED_INVERSION; this package sets it to false and uses the single-slope non-station branch.",
-    "The delivered offline PKL proves that FeatureFusion_04 and GridInversion_09 calculate on the first 250 source distance gates; the delivered reference JSON relabels those 250 results on a 0..7.5 km canonical output axis.",
-    "MOLECULAR_LIDAR_RATIO uses the executable config.py value 8/3; its approximately-8.44 comment is treated as a documentation error.",
-    "AIR_DONGYANG_ENV_BUILDING, AIR_GUANGSHA_COLLEGE and WEATHER_DONGYANG are stable API deployment identifiers pending mapping to upstream platform identifiers.",
-    "Twelve delivered blocked angles are not covered by any occlusion interval; the original FeatureFusion_04 fallback of 0.3 km is registered explicitly."
+    "AIR_DONGYANG_ENV_BUILDING, AIR_GUANGSHA_COLLEGE and WEATHER_DONGYANG are API deployment aliases pending final mapping to upstream platform identifiers.",
+    "Twelve delivered blocked angles are not covered by an occlusion interval; the 0917 source fallback of 0.3 km is registered explicitly."
   ],
   "config": {
     "RADAR_RANGE": 7.5,
@@ -55,12 +52,14 @@
       "东阳环保大楼": {
         "air_sn": "AIR_DONGYANG_ENV_BUILDING",
         "distance": 3.055,
-        "azimuth": 151.964
+        "azimuth": 151.964,
+        "sector_width": 15.0
       },
       "广厦学院": {
         "air_sn": "AIR_GUANGSHA_COLLEGE",
         "distance": 2.262,
-        "azimuth": 209.597
+        "azimuth": 209.597,
+        "sector_width": 15.0
       }
     },
     "REGION_A": {
@@ -76,8 +75,8 @@
     "HARDWARE_PARAMS": {
       "detector_quantum_efficiency": 0.1
     },
-    "MOLECULAR_LIDAR_RATIO": 2.6666666666666665,
-    "USE_SEGMENTED_INVERSION": false
+    "MOLECULAR_LIDAR_RATIO": 8.377580409572781,
+    "USE_SEGMENTED_INVERSION": true
   },
   "files": {
     "pretrained": {

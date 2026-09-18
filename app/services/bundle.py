@@ -23,6 +23,7 @@ class Station(StrictModel):
     air_sn: str = Field(min_length=1)
     distance: float = Field(gt=0, lt=7.5, allow_inf_nan=False)
     azimuth: float = Field(ge=-75, le=255, allow_inf_nan=False)
+    sector_width: float = Field(default=15.0, gt=0, le=45, allow_inf_nan=False)
 
 
 class Region(StrictModel):
@@ -94,7 +95,11 @@ class Manifest(StrictModel):
     # The service can reproduce the delivered source path before the remaining
     # scientific assumptions are signed off.  This flag is therefore reported
     # to callers instead of being forged merely to make the process start.
-    distance_policy: Literal["require_native_grid", "legacy_first_250_mixed_axes"]
+    distance_policy: Literal[
+        "require_native_grid",
+        "legacy_first_250_mixed_axes",
+        "source_frame_first_250",
+    ]
     reviewed_by_algorithm_owner: bool
     assumptions: list[str] = Field(default_factory=list, max_length=32)
     unmapped_blocked_default_km: float | None = Field(default=None, gt=0, le=7.5, allow_inf_nan=False)

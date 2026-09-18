@@ -12,6 +12,6 @@ python examples/client_v2.py request.json --validate
 python examples/client_v2.py request.json --output response-v2.json
 ```
 
-expected-ray-count必须等于去重后的实际射线数。当前目录的491条RAW样例含3组重复HAngle，可在确认属于重复消息后使用 `--deduplicate-angles keep-first --expected-ray-count 488` 生成联调请求。生产调用方仍应在提交前完成周期聚合和去重。调用前设置API_KEY环境变量，不要把真实密钥硬编码进客户端。
+expected-ray-count必须等于提交的原始射线记录数。0917 `JsonRadarLoader` 保留重复HAngle，因此当前491条RAW样例应保留全部记录并使用 `--expected-ray-count 491`。`--deduplicate-angles` 只供历史故障实验，不是当前正式口径。调用前设置API_KEY环境变量，不要把真实密钥硬编码进客户端。
 
 当前模型包已可加载；`validate` 只验证结构，`inversions` 才会计算三组网格。验证成功不会证明设备消息已无遗漏地发齐。

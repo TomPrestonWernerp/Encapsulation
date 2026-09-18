@@ -119,10 +119,11 @@ def test_limits_and_declared_contract():
 def test_generic_output_serializer_does_not_fix_future_model_dimensions():
     result = {k: np.ones((2, 3)) for k in ("alpha_grid", "pm25_grid", "pm10_grid")}
     result.update(time=datetime(2025, 1, 1), angles=[0, 1, 2], distances=[0, 1])
-    rows = serialize_grid(result, np.zeros((2, 3), dtype=bool), 4)
+    rows = serialize_grid(result, 4)
     assert len(rows) == 3 and len(rows[0]["AlphaArray"]) == 2
-    with pytest.raises(ComputationError, match="掩码"):
-        serialize_grid(result, np.zeros((2, 1), dtype=bool), 4)
+    result["pm10_grid"] = np.ones((2, 1))
+    with pytest.raises(ComputationError, match="矩阵"):
+        serialize_grid(result, 4)
     result["pm25_grid"] = np.ones((3, 3))
     with pytest.raises(ComputationError, match="相同尺寸"):
-        serialize_grid(result, np.zeros((2, 3), dtype=bool), 4)
+        serialize_grid(result, 4)

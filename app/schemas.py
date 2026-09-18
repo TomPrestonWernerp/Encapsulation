@@ -104,13 +104,15 @@ class RadarCycle(StrictModel):
         first = self.rays[0]
         if len({(r.LidarSN, r.PeriodId) for r in self.rays}) != 1:
             raise ValueError("一次请求只能包含同一设备的同一 PeriodId")
-        if len({r.HAngle for r in self.rays}) != len(self.rays):
-            raise ValueError("HAngle 重复，请先去除重复消息")
+        # The delivered 0917 ModelTest_11 loader preserves every raw record.
+        # Some supplied cycles contain repeated HAngle values, so rejecting or
+        # silently deduplicating them would make the HTTP path differ from the
+        # algorithm owner's executable entry point.
         if any(r.DistanceArray != first.DistanceArray for r in self.rays):
             raise ValueError("同周期所有射线的距离数组必须相同")
         if max(r.VAngle for r in self.rays) - min(r.VAngle for r in self.rays) > 1.0:
             raise ValueError("仅支持固定俯仰角 PPI")
-        angles = sorted(r.HAngle for r in self.rays)
+        angles = sorted(set(r.HAngle for r in self.rays))
         if angles[0] > -85 or angles[-1] < 265 or max(b-a for a,b in zip(angles, angles[1:])) > 3:
             raise ValueError("扫描覆盖不足：需覆盖 -90..270 度，端部容差 5 度，内部缺口不超过 3 度")
         start = datetime.strptime(first.PeriodId[:14], "%Y%m%d%H%M%S")

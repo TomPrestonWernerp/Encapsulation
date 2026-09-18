@@ -93,7 +93,6 @@ def test_valid_input_and_timezone():
 @pytest.mark.parametrize("change", [
     lambda d: d["radar"].update(complete=False),
     lambda d: d["radar"].update(expected_ray_count=499),
-    lambda d: d["radar"]["rays"][1].update(HAngle=-90),
     lambda d: d["radar"]["rays"][1].update(LidarSN="OTHER"),
     lambda d: d["radar"]["rays"][1].update(Date="2026-01-01T00:00:00"),
     lambda d: d["radar"]["rays"][0].update(ValueArray2=[1]*250),
@@ -116,6 +115,14 @@ def test_missing_assets(tmp_path):
         OriginalRuntime(str(tmp_path))
 
 
+def test_duplicate_radar_angles_are_preserved_for_0917_compatibility():
+    raw = sample_payload()
+    raw["radar"]["rays"][1]["HAngle"] = raw["radar"]["rays"][0]["HAngle"]
+    payload = InversionRequest.model_validate(raw)
+    assert len(payload.radar.rays) == payload.radar.expected_ray_count == 500
+    assert payload.radar.rays[0].HAngle == payload.radar.rays[1].HAngle
+
+
 def test_bad_sha_is_rejected(synthetic_bundle):
     (synthetic_bundle / "normalization.json").write_text("{}", encoding="utf-8")
     with pytest.raises(BundleError, match="SHA256"):
@@ -132,13 +139,15 @@ def test_original_code_compute_and_serialization(synthetic_bundle, monkeypatch):
         return captured["result"]
     monkeypatch.setattr(runtime.grid.GridInverter, "run_grid_inversion", spy)
     response = runtime.compute(InversionRequest.model_validate(sample_payload()), "test", 4)
-    assert response["algorithm"]["engine"] == "original-04-09"
+    assert response["algorithm"]["engine"] == "model-test-11-compatible"
     assert response["grid"]["valid_cells"] > 0
     assert len(response["results"]) == 500
     assert captured["instance"].station_features_A[2] == pytest.approx(.5)  # CO*10
     assert captured["instance"].station_pm25_A == 38
     assert captured["instance"].station_pm25_B == 42
     assert captured["instance"].model_pretrain is runtime.models["pretrained"]
+    expected_distances = np.asarray(sample_payload()["radar"]["rays"][0]["DistanceArray"], dtype=np.float32).astype(float)
+    assert np.array_equal(captured["instance"].distances, expected_distances)
     source = captured["result"]["pm25_grid"]
     for j, row in enumerate(response["results"]):
         assert len(row["AlphaArray"]) == len(row["PM25Array"]) == len(row["PM10Array"]) == 250
@@ -159,26 +168,25 @@ def test_distance_policy_rejects_august_raw_axis(synthetic_bundle):
         runtime.compute(InversionRequest.model_validate(raw), "test", 4)
 
 
-def test_serialization_masks_nan_and_failed_columns():
+def test_serialization_matches_model_test_11_nan_and_zero_policy():
     result = {key: np.ones((250, 500)) for key in ("alpha_grid", "pm25_grid", "pm10_grid")}
     for key in ("alpha_grid", "pm25_grid", "pm10_grid"):
         result[key][:, 3] = 0
     result["alpha_grid"][7, 8] = np.nan
     result.update(time=datetime(2025, 1, 1), angles=np.linspace(-90, 270, 500), distances=np.linspace(0, 7.5, 250))
-    mask = np.zeros((250, 500), dtype=bool)
-    mask[6, 9] = True
-    rays = serialize_grid(result, mask, 4)
+    rays = serialize_grid(result, 4)
+    assert rays[8]["AlphaArray"][7] is None
+    assert rays[8]["PM25Array"][7] == 1
+    assert rays[8]["PM10Array"][7] == 1
     for key in ("AlphaArray", "PM25Array", "PM10Array"):
-        assert rays[8][key][7] is None
-        assert rays[9][key][6] is None
-        assert rays[3][key] == [None]*250
+        assert rays[3][key] == [0.0]*250
     assert rays[0]["DistanceArray"][0] == 0
     assert rays[-1]["HAngle"] == 270
 
 
 def test_original_sources_unchanged():
     manifest = json.loads((SOURCE_DIR.parent / "source_manifest.json").read_text(encoding="utf-8"))
-    assert len(manifest["sha256"]) == 10
+    assert len(manifest["sha256"]) == 11
     for name, expected in manifest["sha256"].items():
         assert hashlib.sha256((SOURCE_DIR / name).read_bytes()).hexdigest() == expected
     source07 = (SOURCE_DIR / "RLTraining_07.py").read_text(encoding="utf-8")
@@ -190,9 +198,8 @@ def test_supplied_config_static_audit():
     from scripts.audit_sources import audit
     report = audit()
     missing = {entry["file"]: entry["config_symbols_missing"] for entry in report["scripts"]}
-    assert missing["GridInversion_09.py"] == ["USE_SEGMENTED_INVERSION"]
-    assert missing["DataCorrection_03.py"] == ["ATMOSPHERE_DATA_DIR_8_10", "RADAR_DATA_DIR_8_10"]
-    assert sum(entry["lines"] for entry in report["scripts"]) == 14380
+    assert all(not symbols for symbols in missing.values())
+    assert "ModelTest_11.py" in missing
 
 
 def test_rl_architecture_mismatch_is_not_silently_loaded(synthetic_bundle):

@@ -19,3 +19,9 @@ examples/generated/
 *.log
 # Local forensic NumPy snapshots; never deploy or commit them.
 tmp/*.npz
+tmp/modeltest*/
+tmp/api-*/
+tmp/comparison-*.json
+tmp/det-*/
+tmp/det-*.json
+tmp/docker-*/

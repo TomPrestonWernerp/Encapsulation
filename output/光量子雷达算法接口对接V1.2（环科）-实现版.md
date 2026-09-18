@@ -1,4 +1,4 @@
-# 光量子雷达算法接口对接文档（接口 v2，实现版本 2.1.0）
+# 光量子雷达算法接口对接文档（接口 v2，实现版本 2.2.0）
 
 ## 服务范围与当前状态
 
@@ -6,7 +6,7 @@
 
 输入仍为三个部分：radar、air_quality、weather。输出是模型计算后的 AlphaArray、PM25Array、PM10Array，三者不是RAW的三个输入通道。
 
-算法方交付的预训练权重、训练归一化、标定和遮挡资产已经装入模型包，权重与原 `GridInversion_09.CombinedActor` 严格匹配，真实模型链路已通过本地HTTP测试。GET /health=200 只代表进程存活；GET /ready=200 表示部署资产可加载，仍不等于算法科学精度已由双方验收。
+算法方0917完整包的权重、归一化、标定、遮挡和端到端入口已完成复核。5个真实周期在同一Windows环境中与 `ModelTest_11.py` 现场基准逐值完全一致；Linux容器对Windows基准的最大绝对误差为0.0001，属于跨平台CPU/MKL最后一位浮点差异。GET /health=200 只代表进程存活；GET /ready=200 表示资产可加载。这一结论确认封装忠实性，不等于模型相对真实大气浓度的科学精度已验收。
 
 ## 固定密钥
 
@@ -139,7 +139,7 @@ Authorization: Bearer 你在服务器上设置的API_KEY
 
 - complete 必须为 true，代表**调用方确认完整**，不是服务自动发现的设备结束标记。
 - expected_ray_count 为调用方从设备协议/消息总数获知的本周期总射线数，必须等于 rays 数量；不得用已收条数冒充预期总数。
-- rays 400～2000条；全部为同一LidarSN/PeriodId/PPI；HAngle唯一、范围-90..270°，端部允许5°差、内部角度缺口≤3°，不应补造为500条。目录内491条RAW样例含3组重复角，去重后为488条。
+- rays 400～2000条；全部为同一LidarSN/PeriodId/PPI；HAngle范围-90..270°，端部允许5°差、唯一角度序列内部缺口≤3°，不应补造为500条。0917入口保留原始报文中的重复HAngle，因此接口也不去重；expected_ray_count应包含这些原始记录。
 - 同周期DistanceArray必须相同，严格递增，单位km；每条250～5000门，ValueArray同长度，有限非负值。模型只使用前250门，不自动按7.5km截断。
 - ValueArray2 仅接受缺省或null；当前原算法只定义ValueArray，不能默默丢弃第二通道再称已处理。
 - VAngle保留用于固定俯仰PPI检查（同周期极差≤1°），不重新解释为HAngle。
@@ -197,10 +197,10 @@ SO2、NO2、CO、O3、PM2.5、PM10、TSP、PM1.0、VOCs均为参考项，不是�
 
 ### 距离政策（服务器模型配置，不由调用者选择）
 
-1. require_native_grid：RAW前250距离必须与linspace(0,7.5,250)一致（容差0.00005km）。不一致返回422，不做偷偷插值。
-2. legacy_first_250_mixed_axes：明确复现现有04/09的历史混合距离口径；前250门保留输入坐标，同时09站点精调及输出仍用内部均匀轴。响应标明此政策及警告，不可据此宣称全网格距离已统一。
+1. require_native_grid：仅用于新模型的可选严格政策；RAW前250距离必须与模型原生轴一致。
+2. source_frame_first_250：计算、站点精调、Fernald积分和输出均使用RAW当前帧前250个距离门，不做距离重采样。
 
-当前东阳模型包采用第二种政策，因为交付源码确实取输入前250门，而交付结果使用0..7.5km输出轴。此兼容选择及其他未确认项会在状态接口中以 `reviewed_by_algorithm_owner=false` 和 `assumptions` 返回。
+当前东阳0917模型包采用第二种政策。例如已验证数据的前250门为-0.24～7.23km，响应 `DistanceArray` 也是-0.24～7.23km，不再换标为0～7.5km。
 
 ## 返回JSON
 
@@ -210,11 +210,11 @@ SO2、NO2、CO、O3、PM2.5、PM10、TSP、PM1.0、VOCs均为参考项，不是�
   "period_id": "20251117010011_84",
   "lidar_sn": "实际雷达编号",
   "algorithm": {
-    "engine": "original-04-09",
+    "engine": "model-test-11-compatible",
     "model_id": "dongyang-pretrain-20260706",
     "model_type": "pretrain",
     "bundle_sha256": "模型清单散列",
-    "distance_policy": "legacy_first_250_mixed_axes",
+    "distance_policy": "source_frame_first_250",
     "reviewed_by_algorithm_owner": false,
     "output_mask_policy": "model-grid-invalid-v1"
   },
@@ -274,9 +274,9 @@ SO2、NO2、CO、O3、PM2.5、PM10、TSP、PM1.0、VOCs均为参考项，不是�
 
 AlphaArray消光系数km⁻¹；PM25Array、PM10Array浓度μg/m³。三个结果数组和距离坐标的小数位由OUTPUT_PRECISION设置，当前为4；角度保留2位。grid.alpha_decimals和pm_decimals披露实际精度。
 
-模型结果中的非有限值、负值及三项均为全零的失败列，三数组同步为null。当前不再额外覆盖04校正掩码。null不是0；valid_cells仅表示可序列化门数，不代表通过科学精度验收。
+为严格对齐 `ModelTest_11.py`，只有NaN输出转为JSON `null`；算法计算出的有限零值或负值原样保留。服务不额外重套04校正掩码，也不将全零列改成null。
 
-2026-09-15实测补充：参考PKL保留输入前250门的-0.24～7.23km轴，参考JSON将同组结果标注为0～7.5km。当前服务计算继续使用原始距离，外部沿用参考JSON标签，未进行空间重采样。grid.output_axis_policy及calculation_distance_first_km/last_km披露这一历史行为；其物理含义须由算法方确认。30周期数值回归尚未通过，详见output/真实输出一致性与服务器配置评估.md。
+2026-09-18实测补充：以0917完整包的 `ModelTest_11.py` 现场生成基准，5个真实周期在Windows同环境中逐字段完全一致；Linux容器的坐标和null位置相同，三数组跨平台最大绝对误差0.0001。随包预先保存的部分JSON与同源码当前重跑结果在少数格点不同，验收时应记录生成代码、资产SHA256、运行平台并采用绝对容差0.0001，不应只依赖旧JSON。
 
 下游若需要原20251117那样的**顶层数组文件**，保存响应的results字段即可，不保存整个响应对象。
 
@@ -333,13 +333,13 @@ python -m scripts.build_request \
   --weather /data/weather.json --expected-ray-count 500 --output request.json
 ```
 
-目录内联调RAW含3组重复HAngle，确认属于重复消息后可执行：
+复跑比较默认保留RAW中的重复HAngle，与0917入口一致：
 
 ```bash
 python -m scripts.build_request \
   --radar ../20250801000501_84_PPI.json --air examples/air_quality.json \
-  --weather examples/weather.json --deduplicate-angles keep-first \
-  --expected-ray-count 488 --output request.json
+  --weather examples/weather.json \
+  --expected-ray-count 491 --output request.json
 ```
 
 Python标准库客户端见 examples/client_v2.py。不要拿20251117的三结果数组当radar RAW输入；它们不包含ValueArray。

@@ -2,7 +2,7 @@ services:
   inversion-api:
     build:
       context: .
-    image: particle-grid-inversion-api:2.1.0
+    image: particle-grid-inversion-api:2.2.0
     restart: unless-stopped
     init: true
     ports:
@@ -15,7 +15,7 @@ services:
       ENABLE_DOCS: "${ENABLE_DOCS:-false}"
       FORWARDED_ALLOW_IPS: "${FORWARDED_ALLOW_IPS:-127.0.0.1}"
       MODEL_BUNDLE_DIR: /models
-      TORCH_NUM_THREADS: "${TORCH_NUM_THREADS:-2}"
+      TORCH_NUM_THREADS: "${TORCH_NUM_THREADS:-4}"
     volumes:
       - type: bind
         source: ./model_bundle
@@ -25,7 +25,7 @@ services:
     tmpfs:
       - /tmp:size=256m,mode=1777
     mem_limit: 4g
-    cpus: 2.0
+    cpus: 4.0
     pids_limit: 128
     cap_drop:
       - ALL

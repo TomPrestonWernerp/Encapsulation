@@ -146,7 +146,7 @@ def create_app(settings=None, runtime_factory=OriginalRuntime):
     async def ready(request: Request):
         if application.state.runtime is None:
             return error(request, 503, "MODEL_NOT_READY", "模型包未就绪；请查看鉴权后的 /api/v2/model/status")
-        return {"status": "ready", "engine": "original-04-09"}
+        return {"status": "ready", "engine": "model-test-11-compatible"}
 
     @application.get("/api/v2/model/status", dependencies=[Depends(secured)], tags=["system"])
     async def model_status():

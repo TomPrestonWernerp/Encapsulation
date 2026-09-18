@@ -12,7 +12,7 @@ SHA256（当前值为 `c3cc14fbe334294808566644f0a48f093dcbc726c8155468e78e17173
 `torch.load(weights_only=True)` 读取，并已严格匹配原 `GridInversion_09.CombinedActor`。
 
 当前 `reviewed_by_algorithm_owner=false` 是有意保留的事实状态：程序可运行，但
-`USE_SEGMENTED_INVERSION`、历史混合距离轴、分子激光雷达比注释矛盾及上游真实站号
+0917已确认 `USE_SEGMENTED_INVERSION=true`、分子激光雷达比为 `8*pi/3`、使用源帧前250距离门。尚待确认的只有上游真实站号映射和12个遮挡角的0.3km回退。
 仍需算法方/对接方确认。假设会通过模型状态接口和计算响应警告公开，不会伪装成已签字。
 
 检查命令：`python -m scripts.check_bundle --directory model_bundle`

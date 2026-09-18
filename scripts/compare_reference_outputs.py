@@ -42,7 +42,10 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--env-file", type=Path, default=Path(".env"))
     parser.add_argument("--period", action="append", default=[])
     parser.add_argument("--max-cases", type=int, default=30)
-    parser.add_argument("--deduplicate", choices=("keep-first", "keep-last"), default="keep-first")
+    parser.add_argument(
+        "--deduplicate", choices=("none", "keep-first", "keep-last"), default="none",
+        help="0917 ModelTest preserves duplicate HAngle records; use keep-first/keep-last only for legacy experiments.",
+    )
     parser.add_argument(
         "--emulate-original-air-loader",
         action="store_true",
@@ -80,14 +83,20 @@ def read_api_key(env_file: Path) -> str:
     return value
 
 
-def normalize_dataset_root(path: Path) -> Path:
+def normalize_dataset_root(path: Path) -> tuple[Path, Path]:
     path = path.resolve()
     if (path / "1输入数据").is_dir() and (path / "2输出数据").is_dir():
-        return path
+        return path / "1输入数据", path / "2输出数据"
     nested = path / "输入输出数据"
     if (nested / "1输入数据").is_dir() and (nested / "2输出数据").is_dir():
-        return nested
-    raise FileNotFoundError(f"Cannot find 1输入数据 and 2输出数据 below {path}")
+        return nested / "1输入数据", nested / "2输出数据"
+    test_input = path / "1数据" / "3测试数据"
+    frame_output = path / "4测试结果" / "逐帧反演结果"
+    if test_input.is_dir() and frame_output.is_dir():
+        return test_input, frame_output
+    raise FileNotFoundError(
+        f"Cannot find either the legacy input/output layout or the 0917 test layout below {path}"
+    )
 
 
 def workbook_rows(path: Path) -> tuple[list[str], list[tuple[Any, ...]]]:
@@ -173,9 +182,8 @@ def period_key(path: Path, suffix: str) -> str:
     return path.stem[: -len(suffix)]
 
 
-def discover_pairs(root: Path) -> tuple[dict[str, Path], dict[str, Path]]:
-    raw_dir = root / "1输入数据" / "1雷达数据"
-    output_dir = root / "2输出数据"
+def discover_pairs(input_root: Path, output_dir: Path) -> tuple[dict[str, Path], dict[str, Path]]:
+    raw_dir = input_root / "1雷达数据"
     raw = {period_key(path, "_84_PPI"): path for path in raw_dir.rglob("*_84_PPI.json")}
     expected = {period_key(path, "_inversion"): path for path in output_dir.rglob("*_inversion.json")}
     return raw, expected
@@ -208,6 +216,8 @@ def evenly_spaced(items: list[str], count: int) -> list[str]:
 
 
 def deduplicate_rays(rays: list[dict[str, Any]], policy: str) -> tuple[list[dict[str, Any]], int]:
+    if policy == "none":
+        return rays, 0
     if policy == "keep-first":
         seen: set[float] = set()
         output = []
@@ -412,15 +422,19 @@ def distribution(values: list[float]) -> dict[str, float | None]:
 
 def main() -> int:
     args = parse_args()
-    root = normalize_dataset_root(args.dataset_root)
+    input_root, output_dir = normalize_dataset_root(args.dataset_root)
     api_key = read_api_key(args.env_file)
-    air_files = sorted((root / "1输入数据" / "2空气质量数据").glob("*.xlsx"))
-    weather_files = sorted((root / "1输入数据" / "3气象数据").glob("*.xlsx"))
+    air_files = sorted((input_root / "2空气质量数据").glob("*.xlsx"))
+    weather_files = sorted((input_root / "3气象数据").glob("*.xlsx"))
     if not air_files or not weather_files:
         raise FileNotFoundError("Air-quality or weather workbook is missing")
-    air, air_profile = load_air(air_files[0])
+    air, air_profile = {}, []
+    for air_file in air_files:
+        values, profile = load_air(air_file)
+        air.update(values)
+        air_profile.append(profile)
     weather, weather_profile = load_weather(weather_files[0])
-    raw, expected = discover_pairs(root)
+    raw, expected = discover_pairs(input_root, output_dir)
     paired = sorted(raw.keys() & expected.keys())
     eligible = [period for period in paired if eligible_period(period, air, weather)]
     if args.period:
@@ -490,7 +504,8 @@ def main() -> int:
             aggregate.failed_cases.append({"period": period, "error": str(error)})
 
     report = {
-        "dataset_root": str(root),
+        "input_root": str(input_root),
+        "output_root": str(output_dir),
         "source_profile": {
             "raw_files": len(raw),
             "reference_output_files": len(expected),

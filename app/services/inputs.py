@@ -17,7 +17,7 @@ class InputContractError(ValueError):
 
 def input_contract(manifest):
     return {
-        "engine": "original-04-09", "lidar_sn": manifest.lidar_sn,
+        "engine": "model-test-11-compatible", "lidar_sn": manifest.lidar_sn,
         "model_id": manifest.model_id,
         "distance_policy": manifest.distance_policy,
         "reviewed_by_algorithm_owner": manifest.reviewed_by_algorithm_owner,

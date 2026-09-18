@@ -8,10 +8,10 @@ Docker镜像不包含密钥、不包含模型权重、不包含archive/v1或测�
 
 ## 1. 环境
 
-2026-09-15容量评估：初始部署建议4 vCPU/8GB/50GB SSD、CPU单worker；30周期本地HTTP中位数2.425秒、P95为2.722秒。内存峰值和目标机并发尚未实测，数值一致性验收未通过。详见[真实输出一致性与服务器配置评估](output/真实输出一致性与服务器配置评估.md)，下文2核/4GB仅为试验起点。
+2026-09-18 复核：初始部署建议 4 vCPU/8GB/50GB SSD、CPU 单 worker。0917 真实周期在Windows HTTP路径约5.3～7.0秒/周期，Linux容器单帧约4.13秒。同平台结果逐值一致，Windows/Linux跨平台最大绝对误差0.0001。目标服务器仍须实测内存峰值和并发吞吐。详见[真实输出一致性与服务器配置评估](output/真实输出一致性与服务器配置评估.md)。
 
 - Linux x86_64，Docker Engine + Compose插件；镜像采用Python3.12 CPU版本。
-- 初始资源可分配2核/4GB内存；这只是工程起点，真实吞吐和300秒客户端超时需真实模型压测后确定。
+- 建议起始资源为4核/8GB内存；300秒客户端超时和最终吞吐须在目标机压测后确定。
 - 单worker单计算槽，超出返回429。增加WEB_CONCURRENCY会复制模型及内存占用，不要未经压测无限加大。
 - ARM/GPU环境本次未验证，当前CPU依赖锁定不要直接套用。
 - 依赖首次下载需要访问PyPI及PyTorch CPU包源。上线前建议将已验证镜像推送到自己的镜像仓库并按digest固定。
@@ -44,10 +44,10 @@ python3 -c 'import secrets; print(secrets.token_hex(32))'
 | API_KEY | 必填，至少16字符，无空白ASCII；建议32字节随机十六进制 |
 | BIND_HOST | 127.0.0.1，只暴露给本机代理 |
 | BIND_PORT | 8000 |
-| OUTPUT_PRECISION | PM小数位默认4；alpha最少6位 |
+| OUTPUT_PRECISION | 三个结果数组及距离默让4位，与0917导出入口一致 |
 | MAX_REQUEST_BODY_MB | 64，总请求体上限 |
 | WEB_CONCURRENCY | 1 |
-| TORCH_NUM_THREADS | 2，范围1～16 |
+| TORCH_NUM_THREADS | 4，范围1～16；默认与0917 config一致 |
 | ENABLE_DOCS | 新模板false；本地调试可true |
 | FORWARDED_ALLOW_IPS | 默认127.0.0.1，按受信任代理实际IP配置，勿随意设* |
 | MODEL_BUNDLE_DIR | 非Docker运行用；Compose内固定/models |
@@ -69,7 +69,7 @@ model_bundle/
   blocked_angles.json
 ```
 
-manifest已登记所有资产SHA256。当前 `reviewed_by_algorithm_owner=false`，`assumptions` 明确记录：缺失分段开关采用false、历史混合距离轴、分子比值采用代码值、服务站点别名，以及12个未映射遮挡角显式采用原源码0.3km回退。算法方逐项确认后再改为true并更新清单；不要为消除警告而虚假修改。
+manifest已登记所有资产SHA256。完整0917 config已确认 `USE_SEGMENTED_INVERSION=true`、`MOLECULAR_LIDAR_RATIO=8*pi/3`，输入和输出均使用RAW前250门的距离轴。当前 `reviewed_by_algorithm_owner=false` 只保留两项对接待确认：服务站点别名到上游编号的映射，以及12个未落入遮挡区间的角度按原源码回退0.3km。
 
 新地区/RL模型仍须按 `bundle_templates` 制作独立模型包并完成严格结构和科学验收，不允许缺权重时随机初始化。
 
