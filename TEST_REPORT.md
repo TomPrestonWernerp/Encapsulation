@@ -35,6 +35,7 @@
 - `python -m scripts.check_bundle --directory model_bundles`：通过，同时严格加载东阳与衢州模型。
 - `python -m scripts.audit_sources`：11份留存源码散列和配置符号通过。
 - 0.1.6多模型Linux/amd64镜像已构建并在本机以 `127.0.0.1:14541` 健康运行。构建时Docker Hub发生连续EOF，因依赖清单未变化，本次使用已验证的2.2.0 Linux镜像作为离线依赖底座，并完整覆盖当前app、vendor、scripts、端口、健康检查和启动命令；正式Dockerfile仍保留从Python 3.12官方基础镜像完整重建路径。
+- 0.1.6镜像已推送至华为云SWR `zetc/particle-grid-inversion-api:0.1.6`，远端为Docker manifest v2、linux/amd64，digest为 `sha256:06e77a13d629d40499afd83bd7b694658f9d328690b54efb0f968a5f1b22617c`。
 - `/health`、`/ready`、`/docs`、`/api/v2/model/status`：均为200；版本为0.1.6，就绪引擎为 `multi-model-registry`，同时加载东阳、衢州两个模型，且确认不需要region字段。
 - Linux容器真实周期 `20251116020640`：200，492条RAW原样保留，500×250三数组输出，处理约4.13秒，请求后容器空闲内存约316MiB。
 

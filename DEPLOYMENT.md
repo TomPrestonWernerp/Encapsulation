@@ -84,6 +84,21 @@ manifest已登记所有资产SHA256。东阳使用RAW前250门的源距离轴；
 
 ## 4. 构建、检查与启动
 
+已发布的 Linux/amd64 镜像：
+
+```text
+swr.cn-east-3.myhuaweicloud.com/zetc/particle-grid-inversion-api:0.1.6
+sha256:06e77a13d629d40499afd83bd7b694658f9d328690b54efb0f968a5f1b22617c
+```
+
+可按不可变摘要拉取：
+
+```bash
+docker pull swr.cn-east-3.myhuaweicloud.com/zetc/particle-grid-inversion-api@sha256:06e77a13d629d40499afd83bd7b694658f9d328690b54efb0f968a5f1b22617c
+```
+
+镜像不内置 `.pth` 权重；仍须按第3节准备 `model_bundles` 并只读挂载到 `/models`。
+
 ```bash
 cd /opt/particle-api
 docker compose build
