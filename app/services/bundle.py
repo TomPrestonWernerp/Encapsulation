@@ -88,6 +88,8 @@ class FileSpec(StrictModel):
 
 class Manifest(StrictModel):
     schema_version: Literal[1]
+    runtime_adapter: Literal["dongyang_0917"] = "dongyang_0917"
+    region_id: str = Field(default="dongyang", min_length=1, max_length=64)
     model_id: str = Field(min_length=1, max_length=128)
     lidar_sn: str = Field(min_length=1, max_length=128)
     weather_sn: str = Field(min_length=1, max_length=128)

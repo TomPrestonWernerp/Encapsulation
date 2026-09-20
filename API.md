@@ -1,4 +1,4 @@
-# 光量子雷达算法接口对接文档（接口 v2，实现版本 2.2.0）
+# 光量子雷达算法接口对接文档（接口 v2，发布版本 0.1.6）
 
 ## 服务范围与当前状态
 
@@ -6,7 +6,7 @@
 
 输入仍为三个部分：radar、air_quality、weather。输出是模型计算后的 AlphaArray、PM25Array、PM10Array，三者不是RAW的三个输入通道。
 
-算法方0917完整包的权重、归一化、标定、遮挡和端到端入口已完成复核。5个真实周期在同一Windows环境中与 `ModelTest_11.py` 现场基准逐值完全一致；Linux容器对Windows基准的最大绝对误差为0.0001，属于跨平台CPU/MKL最后一位浮点差异。GET /health=200 只代表进程存活；GET /ready=200 表示资产可加载。这一结论确认封装忠实性，不等于模型相对真实大气浓度的科学精度已验收。
+已部署东阳0917与衢州0920两套模型。东阳 5 个真实周期与当前原入口重跑结果逐值一致；衢州首个真实周期与当前交付源码同环境重跑结果逐值一致。GET /health=200 只代表进程存活；GET /ready=200 表示所有配置模型资产均可加载。这一结论确认封装忠实性，不等于模型相对真实大气浓度的科学精度已验收。
 
 ## 固定密钥
 
@@ -30,7 +30,7 @@ Authorization: Bearer 你在服务器上设置的API_KEY
 |---|---|---|
 | GET /health | 否 | 存活状态 |
 | GET /ready | 否 | 模型就绪200/未就绪503 |
-| GET /api/v2/model/status | 是 | 当前模型版本、运行假设及input_contract输入配置 |
+| GET /api/v2/model/status | 是 | 已部署模型、LidarSN路由及input_contracts输入配置 |
 | POST /api/v2/validate | 是 | 只校验输入合同，不计算浓度 |
 | POST /api/v2/inversions | 是 | 三部分JSON，同步计算 |
 | POST /api/v2/inversions/files | 是 | 同一合同，以三个JSON文件上传 |
@@ -38,9 +38,20 @@ Authorization: Bearer 你在服务器上设置的API_KEY
 
 启用 ENABLE_DOCS=true 后可访问 /docs、/openapi.json；Swagger右上角Authorize填密钥。正式公网建议关闭这些页面。所有业务接口在读取请求体前鉴权。
 
+### 模型选择（不新增 region 字段）
+
+请求不需要也不接受额外的 `region`。`radar.rays` 中已有必填且同周期一致的 `LidarSN`，它是比“地区名”更精确的模型路由键：
+
+| 地区 | LidarSN | 运行时适配器 | 模型 |
+| --- | --- | --- | --- |
+| 东阳 | `DONGY_322100_03_03` | `dongyang_0917` | `dongyang-pretrain-20260706` |
+| 衢州 | `ZJQZKC_330803_06_01` | `quzhou_0920` | `quzhou-pretrain-20260920` |
+
+服务只按 `LidarSN` 选择模型；未部署的编号返回 HTTP 422，不根据站点数、区域名或输入指标猜测。这保持原请求结构兼容，也消除 `region` 与 `LidarSN` 冲突的双重真值。后续新地区只要新增带唯一 `lidar_sn` 的模型包和适配器，不改 API 主体。
+
 ## 请求JSON
 
-以下为**结构示意，不可直接调用**：rays省略了完整周期及每条至少250门。当前部署编号可通过 `/api/v2/model/status` 查询。
+以下为**结构示意，不可直接调用**：rays省略了完整周期及每条至少250门。当前部署编号可通过 `/api/v2/model/status` 的 `models` 和 `input_contracts` 查询。下例是东阳请求；衢州仅替换雷达号并按它的 input_contract 提供 5 个站点数据，不增加地区字段。
 
 ```json
 {
@@ -160,7 +171,7 @@ SO2、NO2、CO、O3、PM2.5、PM10、TSP、PM1.0、VOCs均为参考项，不是�
 
 ### 当前算法使用的英文指标
 
-对外请求统一使用英文指标标识；中文仅用于文档解释。空气质量继续使用 PM2.5、PM10、CO、NO2、O3、SO2 等已有英文/化学标识。当前原模型按配置选择两个参考站，每站须提供这六项污染物；指定气象站须提供下表四项必需指标。字段顺序可变，但名称和值必须逐项对应。
+对外请求统一使用英文指标标识；中文仅用于文档解释。空气质量继续使用 PM2.5、PM10、CO、NO2、O3、SO2 等已有英文/化学标识。东阳模型按配置选择两个参考站，每站须提供这六项污染物；衢州模型使用五个区域锚点，具体必需项见下文的地区模型输入适配说明。字段顺序可变，但名称和值必须逐项对应。
 
 | WeatherArray标识 | 中文含义 | 单位 | 当前算法要求 |
 | --- | --- | --- | --- |
@@ -169,11 +180,11 @@ SO2、NO2、CO、O3、PM2.5、PM10、TSP、PM1.0、VOCs均为参考项，不是�
 | wind_speed | 风速 | m/s | 必需，≥0 |
 | wind_direction | 风向角度（来向） | ° | 必需，0～360 |
 | precipitation | 降水量 | mm | 可选，≥0；当前模型不使用 |
-| pressure | 气压 | hPa | 可选，0＜值≤1200；当前模型不使用 |
+| pressure | 气压 | 按模型合同 | 东阳可选；衢州必需且使用训练数据原值尺度；0＜值≤1200 |
 
 新调用请使用上述英文标识，区分大小写。服务端将英文标识映射为原算法内部列名，原算法不改动。为兼容旧调用，仍接受相应的中文旧名称；同一记录不能同时传一个指标的英文标识和中文别名。model/status 的 input_contract 对外列出英文必需指标，缺失指标提示也使用英文标识。
 
-本版先满足当前 original-04-09 算法输入，不新增地区网络或推测尚未确定的参数。可变站点和指标的通用接收能力保留，但当前模型未使用的项目仍会在 warnings 中提示。
+东阳适配器使用 2 个参考站、19 维特征；衢州适配器使用 5 个区域锚点和 A/B/C 三种 18/18/16 维特征。通用接口保留可变站点和指标的接收能力，但每个模型未使用的项目仍会在 `warnings` 中提示。
 
 ### 地区模型输入适配说明
 
@@ -183,9 +194,21 @@ SO2、NO2、CO、O3、PM2.5、PM10、TSP、PM1.0、VOCs均为参考项，不是�
 
 服务端按部署配置中的编号选择站点，按指标名称映射特征，不依赖数组顺序；不将多个站点擅自平均或合并。缺少当前模型必需站点或指标时，正式计算返回 HTTP 422（INPUT_CONTRACT_ERROR），details 列出缺失项，不补零、不使用其他站点替代。额外站点和指标可提交，当前适配器不使用的部分通过 warnings 明确提示；结构、数值和周期校验仍覆盖全部提交记录。
 
-**当前已适配模型的限制：**现有 original-04-09 引擎仍使用部署配置中的两个参考站和一个气象站，构建19维特征。两参考站各需 PM2.5、PM10、CO、NO2、O3、SO2；指定气象站需 temperature、relative_humidity、wind_speed、wind_direction。precipitation、pressure及其他指标不是该引擎必需输入。接口能够接收更多数据，不表示现有网络会使用全部数据，或已经支持所有地区模型。
+**东阳 input_contract：**2 个参考站各需 PM2.5、PM10、CO、NO2、O3、SO2；指定气象站需 temperature、relative_humidity、wind_speed、wind_direction。
 
-当前单个服务实例加载一个模型包，使用 LidarSN 核对适用设备，不自动为任意地区切换模型。其他网络结构需交付匹配的权重、归一化和预处理配置并完成适配、验证；内部算法变化不要求改变通用接口，但必须更新该地区模型的输入配置清单。通过鉴权接口 GET /api/v2/model/status 的 input_contract 查询当前引擎所需站点、指标、单位、网格尺寸和运行假设。
+**衢州 input_contract：**5 个参考站分别对应 A～E 区。A 型站需 PM2.5、PM10、SO2、NO2、VOCs、PM1_0、TSP；B 型站需 PM2.5、PM10、VOCs、PM1_0、TSP（交付数据未含 SO2/NO2，原算法固定使用0）；C 型站需 PM2.5、PM10、VOCs、PM1_0、TSP。指定气象站需 temperature、relative_humidity、pressure、wind_speed、wind_direction。实际英文 AirSN/WeatherSN 以 `/api/v2/model/status` 为准。
+其中衢州 `pressure` 必须按训练Excel的原值尺度传入（现有样例约99.0），服务不自动乘除10或100；该尺度的物理单位仍需算法方最终确认。
+
+| 衢州角色 | 站点类型 | 当前部署编号 |
+| --- | --- | --- |
+| A区锚点（14华友钴新材料） | B | `QZ_14_HUAYOU` |
+| B区锚点（12建橙新材） | A | `QZ_12_JIANCHENG` |
+| C区锚点（03康鹏化学） | A | `QZ_03_KANGPENG` |
+| D区锚点（20城市森林公园） | C | `QZ_20_FOREST_PARK` |
+| E区锚点（16智造新城管委会） | C | `QZ_16_MANAGEMENT` |
+| 气象源（14华友钴新材料） | weather | `QZ_14_HUAYOU_WEATHER` |
+
+当前单个服务实例加载多个已验证模型包。新地区需交付匹配的源码、权重、归一化、标定和预处理配置，新增独立适配器并通过数值回归；只增加站点或修改字段数量不等于模型已支持。
 
 **工程保护上限：**空气质量、气象各允许1～256个站点，每站1～256项指标，名称长度1～128字符，不得为空或带首尾空白。该上限用于保护服务资源，不是已确定的地区业务数量。不能提交空数组、NaN、Infinity、null、布尔值或数字字符串作为监测值。缺测的非必需项应同时省略其名称和值，不能用0冒充观测；必需项缺测则不能完成当前模型计算。新增指标名称区分大小写，单位须在地区输入配置清单中约定，服务不会猜测或自动转换未知单位。
 
@@ -199,8 +222,10 @@ SO2、NO2、CO、O3、PM2.5、PM10、TSP、PM1.0、VOCs均为参考项，不是�
 
 1. require_native_grid：仅用于新模型的可选严格政策；RAW前250距离必须与模型原生轴一致。
 2. source_frame_first_250：计算、站点精调、Fernald积分和输出均使用RAW当前帧前250个距离门，不做距离重采样。
+3. native_grid_ignore_source_distance：按衢州 ModelTest_11 原入口将各射线前250个 ValueArray 映射到0～7.5km原生250门；原始DistanceArray只做结构校验，不参与该版模型计算。
 
 当前东阳0917模型包采用第二种政策。例如已验证数据的前250门为-0.24～7.23km，响应 `DistanceArray` 也是-0.24～7.23km，不再换标为0～7.5km。
+衢州0920模型包采用第三种政策，响应 `DistanceArray` 为0～7.5km的250个等距门。距离政策是模型入口的一部分，不由调用方传参切换。
 
 ## 返回JSON
 
@@ -211,6 +236,8 @@ SO2、NO2、CO、O3、PM2.5、PM10、TSP、PM1.0、VOCs均为参考项，不是�
   "lidar_sn": "实际雷达编号",
   "algorithm": {
     "engine": "model-test-11-compatible",
+    "runtime_adapter": "dongyang_0917",
+    "region_id": "dongyang",
     "model_id": "dongyang-pretrain-20260706",
     "model_type": "pretrain",
     "bundle_sha256": "模型清单散列",
@@ -278,6 +305,8 @@ AlphaArray消光系数km⁻¹；PM25Array、PM10Array浓度μg/m³。三个结�
 
 2026-09-18实测补充：以0917完整包的 `ModelTest_11.py` 现场生成基准，5个真实周期在Windows同环境中逐字段完全一致；Linux容器的坐标和null位置相同，三数组跨平台最大绝对误差0.0001。随包预先保存的部分JSON与同源码当前重跑结果在少数格点不同，验收时应记录生成代码、资产SHA256、运行平台并采用绝对容差0.0001，不应只依赖旧JSON。
 
+2026-09-20衢州实测补充：周期 `20260827000808_252` 的 HTTP 封装结果与当前交付 `ModelTest_11.py` 现场重跑结果五个字段逐值完全一致。另对2026-08-27～31每日各1个周期与随包预生成JSON比较，共5个周期、null位置差异为0、超出0.0001绝对容差的格点为0。
+
 下游若需要原20251117那样的**顶层数组文件**，保存响应的results字段即可，不保存整个响应对象。
 
 ## 错误格式与重试
@@ -305,7 +334,7 @@ Linux终端安全读入密钥；替换URL为实际HTTPS地址。不要在共享�
 
 ```bash
 read -rsp 'API key: ' API_KEY; export API_KEY; echo
-API_BASE=http://127.0.0.1:8000
+API_BASE=http://127.0.0.1:14541
 curl --fail-with-body "$API_BASE/api/v2/model/status" -H "X-API-Key: $API_KEY"
 curl --fail-with-body "$API_BASE/api/v2/validate" \
   -H "X-API-Key: $API_KEY" -H 'Content-Type: application/json' \

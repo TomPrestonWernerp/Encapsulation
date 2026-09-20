@@ -222,6 +222,7 @@ class OriginalRuntime:
         return {
             "request_id": request_id, "period_id": rays[0].PeriodId, "lidar_sn": rays[0].LidarSN,
             "algorithm": {"engine": "model-test-11-compatible", "model_id": manifest.model_id,
+                          "runtime_adapter": manifest.runtime_adapter, "region_id": manifest.region_id,
                           "model_type": manifest.model_type, "bundle_sha256": self.bundle_sha,
                           "distance_policy": manifest.distance_policy,
                           "reviewed_by_algorithm_owner": manifest.reviewed_by_algorithm_owner,

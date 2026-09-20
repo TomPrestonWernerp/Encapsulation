@@ -16,13 +16,14 @@ from app import __version__
 from app.config import get_settings, validate_startup_settings
 from app.schemas import InversionRequest, InversionResponse
 from app.services.bundle import strict_json
-from app.services.inversion import OriginalRuntime, InputContractError, ComputationError
+from app.services.inversion import InputContractError, ComputationError
+from app.services.registry import ModelRuntimeRegistry
 
 logger = logging.getLogger("lidar-api")
 key_scheme = APIKeyHeader(name="X-API-Key", auto_error=False)
 
 
-def create_app(settings=None, runtime_factory=OriginalRuntime):
+def create_app(settings=None, runtime_factory=ModelRuntimeRegistry):
     settings = settings or get_settings()
 
     @asynccontextmanager
@@ -40,7 +41,7 @@ def create_app(settings=None, runtime_factory=OriginalRuntime):
 
     application = FastAPI(
         title=settings.app_name, version=__version__,
-        description="完整周期 RAW + 可变站点/指标的空气质量与气象数据 -> 模型网格反演。模型必需输入由部署配置确定；只计算，不采集、不入库。",
+        description="完整周期 RAW + 可变站点/指标的空气质量与气象数据 -> 模型网格反演。服务根据请求中已有的 LidarSN 选择部署模型，无需额外区域字段。",
         docs_url="/docs" if settings.docs_enabled else None,
         redoc_url=None,
         openapi_url="/openapi.json" if settings.docs_enabled else None,
@@ -146,11 +147,26 @@ def create_app(settings=None, runtime_factory=OriginalRuntime):
     async def ready(request: Request):
         if application.state.runtime is None:
             return error(request, 503, "MODEL_NOT_READY", "模型包未就绪；请查看鉴权后的 /api/v2/model/status")
-        return {"status": "ready", "engine": "model-test-11-compatible"}
+        runtime = application.state.runtime
+        count = len(runtime.runtimes) if hasattr(runtime, "runtimes") else 1
+        return {"status": "ready", "engine": "multi-model-registry", "model_count": count,
+                "selection_key": "radar.rays[*].LidarSN"}
 
     @application.get("/api/v2/model/status", dependencies=[Depends(secured)], tags=["system"])
     async def model_status():
         runtime = application.state.runtime
+        if runtime is not None and hasattr(runtime, "model_statuses"):
+            models = runtime.model_statuses()
+            return {
+                "ready": True, "reason": application.state.model_error,
+                "selection_key": "radar.rays[*].LidarSN", "region_field_required": False,
+                "models": models, "input_contracts": [item["input_contract"] for item in models],
+                # Preserve the single-bundle response fields for existing clients/tests.
+                "model_id": models[0]["model_id"] if len(models) == 1 else None,
+                "input_contract": models[0]["input_contract"] if len(models) == 1 else None,
+                "required_assets": ["经算法方确认的配置", "与适配器结构严格匹配的训练权重",
+                                    "训练集归一化统计量", "系统标定参数", "遮挡区间"],
+            }
         return {
             "ready": runtime is not None,
             "model_id": runtime.manifest.model_id if runtime else None,
@@ -164,9 +180,13 @@ def create_app(settings=None, runtime_factory=OriginalRuntime):
 
     @application.post("/api/v2/validate", dependencies=[Depends(secured)], tags=["inversion"])
     def validate(payload: InversionRequest):
+        runtime = application.state.runtime
+        selected = runtime.for_payload(payload) if runtime is not None and hasattr(runtime, "for_payload") else runtime
         return {
-            "valid": True, "model_ready": application.state.runtime is not None,
+            "valid": True, "model_ready": selected is not None,
             "period_id": payload.radar.rays[0].PeriodId,
+            "lidar_sn": payload.radar.rays[0].LidarSN,
+            "model_id": selected.manifest.model_id if selected is not None else None,
             "ray_count": len(payload.radar.rays),
             "note": "仅检查通用输入结构和周期，不检查模型必需站点/指标；正式计算仍可能返回422，不返回浓度数据",
         }

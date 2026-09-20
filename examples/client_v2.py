@@ -11,7 +11,7 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument("request_file")
     p.add_argument("--validate", action="store_true")
-    p.add_argument("--url", default="http://127.0.0.1:8000")
+    p.add_argument("--url", default="http://127.0.0.1:14541")
     p.add_argument("--output", default="response-v2.json")
     args = p.parse_args()
     secret = os.environ["API_KEY"]

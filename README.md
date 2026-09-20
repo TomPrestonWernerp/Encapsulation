@@ -1,14 +1,14 @@
-# 扫描激光雷达网格反演服务 v2.2
+# 扫描激光雷达多地区网格反演服务 v2.3
 
-当前已封装原算法04/09的在线调用链，三部分输入、三数组输出、固定密钥、Linux Docker部署、合同校验与测试均已实现。
+当前已同时封装东阳0917与衢州0920两套原算法，共用三部分输入、三数组输出、固定密钥和 Linux Docker 服务。两套模型网络结构和特征不同，由独立运行时适配器严格加载。
 
-本次接口修订支持可变数量的空气质量/气象站点及指标，气象推荐数组并兼容旧单对象。监测项目附件仅为参考，不是完整清单或白名单。当前东阳模型按部署配置使用两个参考站、一个气象站和19维特征；缺少必需输入返回422，额外输入通过warnings提示未使用。其他地区不同网络结构需另行适配、验证。`/api/v2/model/status` 的 `input_contract` 提供当前必需输入和运行假设。
+请求不新增 `region`。现有合同中每条雷达射线已必填 `LidarSN`，服务用该唯一设备号自动路由到对应模型，避免“区域与设备号互相冲突”。`/api/v2/model/status` 的 `input_contracts` 列出所有已部署设备号、站点及必需指标。未知 `LidarSN` 返回 422，不猜测地区。
 
-新调用统一使用英文气象标识：temperature、relative_humidity、wind_speed、wind_direction；precipitation、pressure可选。中文名称仅保留为旧接口兼容别名，由适配层转换到原算法内部列名。同一指标不可同时提交中英文两种名称；当前文档请求示例只列四项必需气象指标。
+新调用统一使用英文气象标识：temperature、relative_humidity、wind_speed、wind_direction、precipitation、pressure。各指标是否必需由所选 `LidarSN` 的 `input_contract` 决定：东阳不使用 pressure，衢州必须提供 pressure。中文名称仅保留为旧接口兼容别名，由适配层转换到原算法内部列名；同一指标不可同时提交中英文两种名称。
 
 本轮以桌面文件“光量子雷达算法接口对接V1.2（环科）.pdf”为合同，当前可编辑实现文档为 [API.md](API.md)。`output` 下旧V2.0快照不再作为本次实现依据。
 
-算法方 0917 完整包中的 `ModelTest_11.py`、`config.py`、权重、归一化、标定和遮挡资产已全部复核。服务现与该入口使用相同的四线程 CPU 路径、运行类型和距离轴。5 个真实周期在同一Windows运行环境中与现场重跑 `ModelTest_11.py` 逐字段完全一致；Linux容器对Windows基准的跨平台最大绝对误差为0.0001，坐标和null位置完全一致。这是Windows/Linux的MKL编译后端差异，不是封装逻辑差异。随包旧预生成 JSON 在少数格点与同版本当前重跑结果不同，不再作为唯一判错基准。Git 仓库不提交 `.pth` 权重，部署时须按 `model_bundle/README.md` 核对 SHA256。
+东阳 5 个真实周期与现场重跑逐值一致。衢州首个真实周期与当前交付源码在同一环境现场重跑逐值完全一致；五天各抽一个周期与随包预生成JSON比较，所有格点均在0.0001绝对容差内，null掩码差异为0。Git 不提交 `.pth` 权重，部署前须通过 manifest SHA256 检查。
 
 ## 文档入口
 
@@ -23,9 +23,10 @@
 ```text
 app/                 接口、合同校验、固定密钥、原算法适配与模型包检查
 vendor/original/     0917主要算法脚本与测试入口，逐字节留存
+vendor/quzhou/       0920衢州交付的19份源码，带SHA256清单
 vendor/provided/     0917 config.py，留档但不直接执行
 bundle_templates/   新地区模型包模板
-model_bundle/       当前东阳真实权重、归一化、标定、遮挡及清单，只读挂载
+model_bundles/      多模型根目录；dongyang/、quzhou/分别只读加载
 scripts/            输入包装、模型检查、静态审计、可信pickle离线转换
 examples/           v2客户端；旧v1示例只供历史参考
 archive/v1/         旧简化引擎的完整备份，不在新镜像中
@@ -41,10 +42,10 @@ archive/v1/         旧简化引擎的完整备份，不在新镜像中
 cp -n .env.example .env
 # 编辑 .env 中 API_KEY，已有密钥可沿用
 docker compose up -d --build
-curl -i http://127.0.0.1:8000/health
-curl -i http://127.0.0.1:8000/ready
+curl -i http://127.0.0.1:14541/health
+curl -i http://127.0.0.1:14541/ready
 ```
 
 新接口/api/v2/inversions；旧/api/v1/inversions返回410，避免继续把简化物理结果冒充原模型。现有.env密钥未修改；迁移服务器只要配置相同密钥即可沿用。正式公网须HTTPS。
 
-当前部署标识为 `DONGY_322100_03_03`、`AIR_DONGYANG_ENV_BUILDING`、`AIR_GUANGSHA_COLLEGE`、`WEATHER_DONGYANG`。后三者是本服务的稳定对接标识；上游确定真实编号后只需更新 manifest、示例和对接配置并重建容器。
+当前雷达路由标识：东阳 `DONGY_322100_03_03`，衢州 `ZJQZKC_330803_06_01`。站点对接编号是各模型 manifest 中的部署映射；上游编号确定后可独立更新，无需改公开请求结构。

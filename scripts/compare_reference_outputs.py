@@ -38,7 +38,7 @@ WEATHER_IDENTIFIER = "WEATHER_DONGYANG"
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--dataset-root", type=Path, required=True)
-    parser.add_argument("--api-base", default="http://127.0.0.1:8000")
+    parser.add_argument("--api-base", default="http://127.0.0.1:14541")
     parser.add_argument("--env-file", type=Path, default=Path(".env"))
     parser.add_argument("--period", action="append", default=[])
     parser.add_argument("--max-cases", type=int, default=30)

@@ -2,11 +2,11 @@ services:
   inversion-api:
     build:
       context: .
-    image: particle-grid-inversion-api:2.2.0
+    image: particle-grid-inversion-api:0.1.6
     restart: unless-stopped
     init: true
     ports:
-      - "${BIND_HOST:-127.0.0.1}:${BIND_PORT:-8000}:8000"
+      - "${BIND_HOST:-127.0.0.1}:${BIND_PORT:-14541}:14541"
     environment:
       API_KEY: "${API_KEY:?请先在 .env 中设置 API_KEY}"
       MAX_REQUEST_BODY_MB: "${MAX_REQUEST_BODY_MB:-64}"
@@ -18,7 +18,7 @@ services:
       TORCH_NUM_THREADS: "${TORCH_NUM_THREADS:-4}"
     volumes:
       - type: bind
-        source: ./model_bundle
+        source: ./model_bundles
         target: /models
         read_only: true
     read_only: true

@@ -1,0 +1,101 @@
+{
+  "schema_version": 1,
+  "runtime_adapter": "dongyang_0917",
+  "region_id": "dongyang",
+  "model_id": "dongyang-pretrain-20260706",
+  "lidar_sn": "DONGY_322100_03_03",
+  "weather_sn": "WEATHER_DONGYANG",
+  "model_type": "pretrain",
+  "distance_policy": "source_frame_first_250",
+  "reviewed_by_algorithm_owner": false,
+  "unmapped_blocked_default_km": 0.3,
+  "assumptions": [
+    "AIR_DONGYANG_ENV_BUILDING, AIR_GUANGSHA_COLLEGE and WEATHER_DONGYANG are API deployment aliases pending final mapping to upstream platform identifiers.",
+    "Twelve delivered blocked angles are not covered by an occlusion interval; the 0917 source fallback of 0.3 km is registered explicitly."
+  ],
+  "config": {
+    "RADAR_RANGE": 7.5,
+    "RADAR_RESOLUTION": 0.03,
+    "DISTANCE_GATES": 250,
+    "ANGLE_GATES": 500,
+    "ANGLE_MIN": -90,
+    "ANGLE_MAX": 270,
+    "ANGLE_RESOLUTION": 0.72,
+    "YAW_ANGLE": 84,
+    "S_MIN": 10,
+    "S_MAX": 100,
+    "K_PM25_MIN": 0.5,
+    "K_PM25_MAX": 6.0,
+    "K_PM10_MIN": 0.3,
+    "K_PM10_MAX": 3.5,
+    "STATION_FEATURE_DIM": 19,
+    "FEATURE_ORDER": [
+      "PM2.5",
+      "PM10",
+      "CO",
+      "NO2",
+      "O3",
+      "SO2",
+      "Temp",
+      "RH",
+      "WS",
+      "WD",
+      "VPD",
+      "High_RH",
+      "Polluted",
+      "SO2_NO2_ratio",
+      "Hour",
+      "Is_Morning_Peak",
+      "Is_Evening_Peak",
+      "Season",
+      "WS_category"
+    ],
+    "STATIONS": {
+      "东阳环保大楼": {
+        "air_sn": "AIR_DONGYANG_ENV_BUILDING",
+        "distance": 3.055,
+        "azimuth": 151.964,
+        "sector_width": 15.0
+      },
+      "广厦学院": {
+        "air_sn": "AIR_GUANGSHA_COLLEGE",
+        "distance": 2.262,
+        "azimuth": 209.597,
+        "sector_width": 15.0
+      }
+    },
+    "REGION_A": {
+      "min": 136.964,
+      "max": 166.964,
+      "center": 151.964
+    },
+    "REGION_B": {
+      "min": 194.597,
+      "max": 224.597,
+      "center": 209.597
+    },
+    "HARDWARE_PARAMS": {
+      "detector_quantum_efficiency": 0.1
+    },
+    "MOLECULAR_LIDAR_RATIO": 8.377580409572781,
+    "USE_SEGMENTED_INVERSION": true
+  },
+  "files": {
+    "pretrained": {
+      "file": "pretrained_combined.pth",
+      "sha256": "c3cc14fbe334294808566644f0a48f093dcbc726c8155468e78e17173d77384f"
+    },
+    "normalization": {
+      "file": "normalization.json",
+      "sha256": "a87c88af0a2c2c1eb3b1b7110f72ca4175a4f0a263db65575eafac9c260d3da0"
+    },
+    "calibration": {
+      "file": "calibration.json",
+      "sha256": "80e5246e0076b465498b4b2fbbed993858899798a7cd4cb2686be13b302ff9bf"
+    },
+    "blocked": {
+      "file": "blocked_angles.json",
+      "sha256": "35fbe72156eabf5e81583c3b8767e12d360597648f6ea941f17789266f81059f"
+    }
+  }
+}

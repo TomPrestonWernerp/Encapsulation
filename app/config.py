@@ -24,7 +24,7 @@ class Settings:
     default_max_range_km: float
     output_precision: int
     docs_enabled: bool
-    model_bundle_dir: str = "model_bundle"
+    model_bundle_dir: str = "model_bundles"
 
 
 @lru_cache(maxsize=1)
@@ -36,7 +36,7 @@ def get_settings() -> Settings:
         default_max_range_km=float(os.getenv("DEFAULT_MAX_RANGE_KM", "7.5")),
         output_precision=int(os.getenv("OUTPUT_PRECISION", "4")),
         docs_enabled=os.getenv("ENABLE_DOCS", "true").lower() == "true",
-        model_bundle_dir=os.getenv("MODEL_BUNDLE_DIR", "model_bundle"),
+        model_bundle_dir=os.getenv("MODEL_BUNDLE_DIR", "model_bundles"),
     )
 
 

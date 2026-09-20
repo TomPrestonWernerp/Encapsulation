@@ -15,6 +15,7 @@ output/reference-comparison-*.json
 output/pdf/
 local_test_output.json
 model_bundle/*.pth
+model_bundles/**/*.pth
 examples/generated/
 *.log
 # Local forensic NumPy snapshots; never deploy or commit them.
@@ -25,3 +26,5 @@ tmp/comparison-*.json
 tmp/det-*/
 tmp/det-*.json
 tmp/docker-*/
+tmp/qz-*
+tmp/quzhou-*

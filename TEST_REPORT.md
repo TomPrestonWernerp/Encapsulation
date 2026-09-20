@@ -1,7 +1,7 @@
 # 工程与算法一致性验证报告
 
-验证日期：2026-09-18
-基准版本：算法方交付的“颗粒物浓度反演封装-东阳0917”完整包。
+验证日期：2026-09-20
+基准版本：算法方交付的“颗粒物浓度反演封装-东阳0917”和“颗粒物浓度反演封装-衢州0920”完整包。
 
 ## 验收结论
 
@@ -19,13 +19,23 @@
 
 这证明封装层已忠实调用当前0917算法版本，不再存在先前由距离轴、配置和输出后处理造成的系统性差异。这是“封装忠实性”结论，不等于模型相对真实大气浓度的科学精度已验收。
 
+## 衢州0920一致性
+
+使用周期 `20260827000808_252`、495条真实RAW、5个训练站的同分钟数据和14华友钴新材料气象数据完成三组比较：
+
+- 封装服务与交付源码 `ModelTest_11.py` 当前环境现场重跑：HAngle、DistanceArray、AlphaArray、PM25Array、PM10Array逐值完全一致，null位置差异为0。
+- 五天各抽取1个周期与随包预生成JSON比较：5个周期共1428个格点有最后一位差异，最大绝对误差0.0001；超出容差的格点为0，null位置差异为0。
+- FastAPI真实HTTP链路：`/ready` 报告2个模型，`/validate` 自动选中 `quzhou-pretrain-20260920`，`/api/v2/inversions` 返回200、500×250网格。
+
+因此衢州封装以“当前源码现场重跑逐值一致”为主验收证据，随包旧JSON使用0.0001绝对容差。可复跑报告见 `output/quzhou-reference-comparison.json`。
+
 ## 自动化和容器验证
 
-- `python -X utf8 -m pytest`：70项通过，1条依赖库弃用提示。
-- `python -m scripts.check_bundle --directory model_bundle`：通过，模型包摘要 `c9eabebd49f1e5136de7a3f4a3fabc7594bb608429a8407d895636a8134a70bc`。
+- `python -X utf8 -m pytest`：73项通过，1条依赖库弃用提示。
+- `python -m scripts.check_bundle --directory model_bundles`：通过，同时严格加载东阳与衢州模型。
 - `python -m scripts.audit_sources`：11份留存源码散列和配置符号通过。
-- `docker compose up -d --build --force-recreate`：通过，容器healthy。
-- `/health`、`/ready`、`/docs`、`/api/v2/model/status`：均为200，就绪引擎为 `model-test-11-compatible`。
+- 0.1.6多模型Linux/amd64镜像已构建并在本机以 `127.0.0.1:14541` 健康运行。构建时Docker Hub发生连续EOF，因依赖清单未变化，本次使用已验证的2.2.0 Linux镜像作为离线依赖底座，并完整覆盖当前app、vendor、scripts、端口、健康检查和启动命令；正式Dockerfile仍保留从Python 3.12官方基础镜像完整重建路径。
+- `/health`、`/ready`、`/docs`、`/api/v2/model/status`：均为200；版本为0.1.6，就绪引擎为 `multi-model-registry`，同时加载东阳、衢州两个模型，且确认不需要region字段。
 - Linux容器真实周期 `20251116020640`：200，492条RAW原样保留，500×250三数组输出，处理约4.13秒，请求后容器空闲内存约316MiB。
 
 ## 先前不一致的根因与修复

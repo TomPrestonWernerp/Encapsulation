@@ -1,0 +1,787 @@
+{
+  "system_info": {
+    "north_offset_deg": 252,
+    "range_resolution_km": 0.03,
+    "angle_resolution_deg": 0.72,
+    "data_specification": {
+      "range_bins": 250,
+      "angle_bins": 500,
+      "range_min_km": 0.0,
+      "range_max_km": 7.5,
+      "angle_min_deg": -90,
+      "angle_max_deg": 270
+    },
+    "hardware_parameters": {
+      "wavelength_nm": 1550.0,
+      "detector_quantum_efficiency": 0.1,
+      "detector_noise_max_hz": 3000.0,
+      "average_power_max_mw": 800.0,
+      "pulse_energy_max_uj": 35.0,
+      "power_instability_percent": 4.0,
+      "repetition_rate_max_hz": 20000.0,
+      "beam_divergence_urad": 60.0,
+      "telescope_diameter_m": 0.2,
+      "optical_efficiency": 0.5,
+      "pulse_width_ns": 10.0,
+      "detector_area_mm2": 1.0,
+      "derived": {
+        "wavelength_m": 1.5500000000000002e-06,
+        "frequency_hz": 193414489032258.03,
+        "photon_energy_j": 1.2815779723541474e-19,
+        "pulse_energy_j": 3.5e-05,
+        "avg_power_from_energy_mw": 700.0,
+        "photons_per_pulse": 273100823789192.0,
+        "telescope_area_m2": 0.031415926535897934,
+        "beam_divergence_rad": 5.9999999999999995e-05,
+        "beam_solid_angle_sr": 2.8274333882308133e-09,
+        "detector_area_m2": 1e-06,
+        "pulse_width_s": 1e-08,
+        "range_resolution_m": 30.0,
+        "time_gate_width_s": 2.0013845711889122e-07
+      },
+      "photon_energy_ev": 0.7998980613973429,
+      "consistency_check": {
+        "avg_power_calculated_mw": 700.0,
+        "avg_power_specified_mw": 800.0,
+        "is_consistent": true
+      }
+    }
+  },
+  "blocked_angles": {
+    "occlusion_intervals": [
+      {
+        "radar_start": -90.0,
+        "radar_end": 270.0,
+        "geo_start": 162.0,
+        "geo_end": 162.0,
+        "occl_start": 0.3012048192771084,
+        "occl_end": 7.5,
+        "occl_start_range": [
+          0.3012048192771084,
+          0.3012048192771084
+        ],
+        "angle_count": 2,
+        "type": "near_full"
+      },
+      {
+        "radar_start": 142.3046092184369,
+        "radar_end": 153.12625250501003,
+        "geo_start": 34.304609218436894,
+        "geo_end": 45.12625250501003,
+        "occl_start": 0.42168674698795183,
+        "occl_end": 7.5,
+        "occl_start_range": [
+          0.42168674698795183,
+          0.5120481927710844
+        ],
+        "angle_count": 7,
+        "type": "near_full"
+      },
+      {
+        "radar_start": -89.27855711422846,
+        "radar_end": 268.55711422845695,
+        "geo_start": 132.42084168336675,
+        "geo_end": 165.60721442885773,
+        "occl_start": 0.39156626506024095,
+        "occl_end": 7.5,
+        "occl_start_range": [
+          0.39156626506024095,
+          0.6024096385542168
+        ],
+        "angle_count": 15,
+        "type": "near_full"
+      },
+      {
+        "radar_start": 163.9478957915832,
+        "radar_end": 163.9478957915832,
+        "geo_start": 55.947895791583164,
+        "geo_end": 55.947895791583164,
+        "occl_start": 6.445783132530121,
+        "occl_end": 7.5,
+        "occl_start_range": [
+          6.445783132530121,
+          6.445783132530121
+        ],
+        "angle_count": 1,
+        "type": "partial"
+      },
+      {
+        "radar_start": 183.42685370741486,
+        "radar_end": 188.47695390781564,
+        "geo_start": 75.42685370741486,
+        "geo_end": 80.47695390781564,
+        "occl_start": 5.813253012048193,
+        "occl_end": 7.5,
+        "occl_start_range": [
+          5.813253012048193,
+          6.174698795180723
+        ],
+        "angle_count": 3,
+        "type": "partial"
+      },
+      {
+        "radar_start": 199.29859719438878,
+        "radar_end": 199.29859719438878,
+        "geo_start": 91.29859719438878,
+        "geo_end": 91.29859719438878,
+        "occl_start": 6.204819277108434,
+        "occl_end": 7.5,
+        "occl_start_range": [
+          6.204819277108434,
+          6.204819277108434
+        ],
+        "angle_count": 1,
+        "type": "partial"
+      },
+      {
+        "radar_start": 205.7915831663327,
+        "radar_end": 207.95591182364734,
+        "geo_start": 97.79158316633271,
+        "geo_end": 99.95591182364734,
+        "occl_start": 5.873493975903615,
+        "occl_end": 7.5,
+        "occl_start_range": [
+          5.873493975903615,
+          6.325301204819277
+        ],
+        "angle_count": 2,
+        "type": "partial"
+      },
+      {
+        "radar_start": 212.2845691382766,
+        "radar_end": 220.9418837675351,
+        "geo_start": 104.2845691382766,
+        "geo_end": 112.9418837675351,
+        "occl_start": 6.807228915662651,
+        "occl_end": 7.5,
+        "occl_start_range": [
+          6.807228915662651,
+          7.13855421686747
+        ],
+        "angle_count": 4,
+        "type": "partial"
+      },
+      {
+        "radar_start": 223.10621242484973,
+        "radar_end": 223.10621242484973,
+        "geo_start": 115.10621242484973,
+        "geo_end": 115.10621242484973,
+        "occl_start": 3.855421686746988,
+        "occl_end": 7.5,
+        "occl_start_range": [
+          3.855421686746988,
+          3.855421686746988
+        ],
+        "angle_count": 1,
+        "type": "partial"
+      },
+      {
+        "radar_start": 224.54909819639283,
+        "radar_end": 224.54909819639283,
+        "geo_start": 116.54909819639283,
+        "geo_end": 116.54909819639283,
+        "occl_start": 5.5120481927710845,
+        "occl_end": 7.078313253012048,
+        "occl_start_range": [
+          5.5120481927710845,
+          5.5120481927710845
+        ],
+        "angle_count": 1,
+        "type": "partial"
+      },
+      {
+        "radar_start": 225.27054108216436,
+        "radar_end": 225.27054108216436,
+        "geo_start": 117.27054108216436,
+        "geo_end": 117.27054108216436,
+        "occl_start": 3.9759036144578315,
+        "occl_end": 7.5,
+        "occl_start_range": [
+          3.9759036144578315,
+          3.9759036144578315
+        ],
+        "angle_count": 1,
+        "type": "partial"
+      },
+      {
+        "radar_start": 227.43486973947898,
+        "radar_end": 238.25651302605212,
+        "geo_start": 119.43486973947898,
+        "geo_end": 130.25651302605212,
+        "occl_start": 2.8313253012048194,
+        "occl_end": 7.5,
+        "occl_start_range": [
+          2.8313253012048194,
+          3.433734939759036
+        ],
+        "angle_count": 5,
+        "type": "partial"
+      },
+      {
+        "radar_start": 249.07815631262525,
+        "radar_end": 249.07815631262525,
+        "geo_start": 141.07815631262525,
+        "geo_end": 141.07815631262525,
+        "occl_start": 1.6265060240963856,
+        "occl_end": 2.5,
+        "occl_start_range": [
+          1.6265060240963856,
+          1.6265060240963856
+        ],
+        "angle_count": 1,
+        "type": "partial"
+      },
+      {
+        "radar_start": -84.22845691382766,
+        "radar_end": -75.57114228456913,
+        "geo_start": 167.77154308617236,
+        "geo_end": 176.42885771543087,
+        "occl_start": 6.807228915662651,
+        "occl_end": 7.5,
+        "occl_start_range": [
+          6.807228915662651,
+          7.078313253012048
+        ],
+        "angle_count": 5,
+        "type": "partial"
+      },
+      {
+        "radar_start": 16.052104208416836,
+        "radar_end": 16.052104208416836,
+        "geo_start": 268.05210420841684,
+        "geo_end": 268.05210420841684,
+        "occl_start": 6.4156626506024095,
+        "occl_end": 7.5,
+        "occl_start_range": [
+          6.4156626506024095,
+          6.4156626506024095
+        ],
+        "angle_count": 1,
+        "type": "partial"
+      }
+    ],
+    "blocked_mask_sum": 12710,
+    "removal_statistics": {
+      "total_angles": 500,
+      "total_distances": 250,
+      "blocked_grid_count": 12710,
+      "blocked_ratio": 0.10168,
+      "valid_angle_count": 1034397,
+      "partial_angle_count": 194103
+    },
+    "application_note": {
+      "method": "按距离剔除：保留遮挡角度的近场信号（0~遮挡距离）",
+      "purpose": "近场信号可用于几何重叠函数标定"
+    }
+  },
+  "clean_periods": [
+    {
+      "date": "20260819",
+      "hour_start": 0,
+      "hour_end": 24,
+      "avg_pm25": 8.82451388888889,
+      "avg_score": 8.051388888888889
+    },
+    {
+      "date": "20260826",
+      "hour_start": 0,
+      "hour_end": 24,
+      "avg_pm25": 9.060347222222221,
+      "avg_score": 8.018055555555556
+    },
+    {
+      "date": "20260827",
+      "hour_start": 0,
+      "hour_end": 24,
+      "avg_pm25": 17.589652777777776,
+      "avg_score": 7.997222222222222
+    },
+    {
+      "date": "20260825",
+      "hour_start": 0,
+      "hour_end": 24,
+      "avg_pm25": 10.069444444444445,
+      "avg_score": 7.905555555555556
+    },
+    {
+      "date": "20260829",
+      "hour_start": 0,
+      "hour_end": 24,
+      "avg_pm25": 5.1626824183460736,
+      "avg_score": 7.8679638637943015
+    },
+    {
+      "date": "20260824",
+      "hour_start": 0,
+      "hour_end": 24,
+      "avg_pm25": 3.843888888888888,
+      "avg_score": 7.7125
+    },
+    {
+      "date": "20260831",
+      "hour_start": 0,
+      "hour_end": 16,
+      "avg_pm25": 5.712117903930131,
+      "avg_score": 7.606986899563319
+    },
+    {
+      "date": "20260823",
+      "hour_start": 0,
+      "hour_end": 24,
+      "avg_pm25": 7.249444444444445,
+      "avg_score": 7.572222222222222
+    },
+    {
+      "date": "20260821",
+      "hour_start": 0,
+      "hour_end": 24,
+      "avg_pm25": 6.081597222222222,
+      "avg_score": 7.567361111111111
+    },
+    {
+      "date": "20260818",
+      "hour_start": 0,
+      "hour_end": 24,
+      "avg_pm25": 10.999583333333334,
+      "avg_score": 7.5625
+    },
+    {
+      "date": "20260822",
+      "hour_start": 0,
+      "hour_end": 24,
+      "avg_pm25": 9.996319444444445,
+      "avg_score": 7.540972222222222
+    },
+    {
+      "date": "20260828",
+      "hour_start": 0,
+      "hour_end": 24,
+      "avg_pm25": 8.786458333333334,
+      "avg_score": 7.436805555555556
+    },
+    {
+      "date": "20260817",
+      "hour_start": 0,
+      "hour_end": 24,
+      "avg_pm25": 17.901944444444446,
+      "avg_score": 7.434027777777778
+    },
+    {
+      "date": "20260820",
+      "hour_start": 0,
+      "hour_end": 24,
+      "avg_pm25": 8.708055555555555,
+      "avg_score": 7.3805555555555555
+    },
+    {
+      "date": "20260830",
+      "hour_start": 0,
+      "hour_end": 24,
+      "avg_pm25": 6.5401388888888885,
+      "avg_score": 7.095138888888889
+    }
+  ],
+  "background_noise": {
+    "mean": 91.23932569724352,
+    "median": 22.0,
+    "std": 265.87908935546875,
+    "mad": 8.0,
+    "percentiles": {
+      "5": 6.0,
+      "25": 15.0,
+      "50": 22.0,
+      "75": 30.0,
+      "95": 49.0
+    },
+    "recommendation": {
+      "value": 22.0,
+      "method": "median",
+      "subtraction_method": "direct_subtraction"
+    },
+    "sample_count": 89723495,
+    "sampled_count": 500000,
+    "analysis_range_km": 5.0
+  },
+  "afterpulse": {
+    "analysis_distance_km": 1.9879518072289157,
+    "time_series_length": 2457,
+    "final_afterpulse_probability": 0.005774035182031335,
+    "primary_estimation_method": "pulse_response",
+    "methods_used": [
+      "pulse_response",
+      "statistical"
+    ],
+    "time_series_statistics": {
+      "mean": 283.64874079786364,
+      "std": 133.46618205654352,
+      "min": 0.0,
+      "max": 774.1469298245614
+    },
+    "estimation_details": {
+      "autocorrelation": null,
+      "pulse_response": {
+        "method": "pulse_response_analysis",
+        "peak_count": 102,
+        "avg_decay_rate": 0.03603640866300569,
+        "afterpulse_probability": 0.0018018204331502847
+      },
+      "statistical": {
+        "method": "statistical_variance_analysis",
+        "signal_variance": 17813.22175275042,
+        "diff_variance": 904.0212500866807,
+        "correlation_ratio": 0.9746249930912386,
+        "afterpulse_probability": 0.009746249930912386
+      }
+    },
+    "correction_model": {
+      "type": "exponential_decay",
+      "formula": "S_corrected(t) = S_raw(t) - β * S_raw(t-1)",
+      "beta_parameter": 0.005774035182031335
+    },
+    "hardware_considerations": {
+      "repetition_rate_hz": 20000.0,
+      "wavelength_nm": 1550.0,
+      "typical_afterpulse_range": "0.001-0.05 for 1550nm systems (实测可达0.05)"
+    }
+  },
+  "dead_time": {},
+  "overlap_function": {
+    "r0": 1048.9479507753986,
+    "a": 2.0,
+    "mse": 0.00276370548102799,
+    "r_squared": 0.9748666265517688,
+    "data_points": 63,
+    "measured_data": {
+      "distances_m": [
+        120.48192771084338,
+        150.6024096385542,
+        180.72289156626505,
+        210.84337349397592,
+        240.96385542168676,
+        271.0843373493976,
+        301.2048192771084,
+        331.3253012048193,
+        361.4457831325301,
+        391.56626506024094,
+        421.68674698795184,
+        451.8072289156627,
+        481.9277108433735,
+        512.0481927710844,
+        542.1686746987951,
+        572.289156626506,
+        602.4096385542168,
+        632.5301204819277,
+        662.6506024096386,
+        692.7710843373494,
+        722.8915662650602,
+        753.0120481927711,
+        783.1325301204819,
+        813.2530120481928,
+        843.3734939759037,
+        873.4939759036145,
+        903.6144578313254,
+        933.7349397590361,
+        963.855421686747,
+        993.9759036144578,
+        1024.0963855421687,
+        1054.2168674698796,
+        1084.3373493975903,
+        1114.4578313253012,
+        1144.578313253012,
+        1174.6987951807228,
+        1204.8192771084337,
+        1234.9397590361446,
+        1265.0602409638554,
+        1295.1807228915661,
+        1325.3012048192772,
+        1355.421686746988,
+        1385.5421686746988,
+        1415.6626506024097,
+        1445.7831325301204,
+        1475.9036144578313,
+        1506.0240963855422,
+        1536.144578313253,
+        1566.2650602409637,
+        1596.3855421686749,
+        1626.5060240963855,
+        1656.6265060240964,
+        1686.7469879518073,
+        1716.867469879518,
+        1746.987951807229,
+        1777.1084337349396,
+        1807.2289156626507,
+        1837.3493975903614,
+        1867.4698795180723,
+        1897.5903614457832,
+        1927.710843373494,
+        1957.8313253012047,
+        1987.9518072289156
+      ],
+      "overlap_measured": [
+        0.0005681015063309947,
+        0.0008874476488799223,
+        0.00126792260166192,
+        0.07757912929949713,
+        0.016779954626153774,
+        0.007597048504438577,
+        0.010988351303818407,
+        0.014320603645805043,
+        0.017846569383437007,
+        0.02404110412741008,
+        0.036647643518694095,
+        0.0582802850963987,
+        0.09027871761773326,
+        0.13051564636955879,
+        0.17512813551254702,
+        0.22271836349250024,
+        0.29552115837548065,
+        0.3117653751973055,
+        0.3529427512342812,
+        0.4012519911551127,
+        0.4252605505328555,
+        0.4574986614310379,
+        0.48710766472861344,
+        0.5159078075023588,
+        0.5412517826914157,
+        0.5644799348613379,
+        0.5871227291059284,
+        0.607319910602074,
+        0.6267593517557377,
+        0.6443257345951224,
+        0.6607056829717147,
+        0.675998425669784,
+        0.6903896326798207,
+        0.7039139561314841,
+        0.7160518486227001,
+        0.7277331418078017,
+        0.7388589605607657,
+        0.7498877040712412,
+        0.7669454942525803,
+        0.7819317094187376,
+        0.7891614427210668,
+        0.7939024813934891,
+        0.7981867452879112,
+        0.8042739858694025,
+        0.8111078015578234,
+        0.8186928331472285,
+        0.8324785372017136,
+        0.8589479205030333,
+        0.8460454231053901,
+        0.8587350106755534,
+        0.8595783992447953,
+        0.8610088445668981,
+        0.8637529184312239,
+        0.8699453458929995,
+        1.0,
+        0.9158311612341813,
+        0.9061757576753817,
+        0.903015383084996,
+        0.9037422977546422,
+        0.9069771583696309,
+        0.919821959591934,
+        0.941669861904073,
+        0.9251791755916844
+      ]
+    },
+    "key_overlap_values": {
+      "distances_m": [
+        100,
+        200,
+        500,
+        1000,
+        2000
+      ],
+      "overlap_values": [
+        0.009047322568450533,
+        0.035701121539590264,
+        0.20324850817280293,
+        0.5970125315527977,
+        0.9736265973679519
+      ]
+    },
+    "application_note": {
+      "correction_method": "division",
+      "formula": "S_corrected(r) = S_raw(r) / O(r)",
+      "valid_range_m": [
+        50,
+        3000
+      ],
+      "model": "O(r) = 1 - exp(-(r/r0)^2)"
+    }
+  },
+  "range_correction": {},
+  "smoothing_params": {},
+  "quantum_efficiency": {},
+  "correction_methods": {},
+  "radar_constant": {
+    "calibration_method": "clean_air_molecular_scattering",
+    "calibration_region": "other（非遮挡区域）",
+    "overlap_function_used": {
+      "r0": 1048.9479507753986,
+      "source": "recommended"
+    },
+    "calibration_range_km": {
+      "start": 1.0,
+      "end": 4.0
+    },
+    "radar_constant": {
+      "median": 2.0087320800398026e+17,
+      "mean": 2.3367852249354166e+17,
+      "std": 7.347515732303138e+16,
+      "theoretical": 6.430334934548131e+19,
+      "recommended": 2.0087320800398026e+17,
+      "relative_std": 0.31442837167485965
+    },
+    "molecular_parameters": {
+      "extinction_1550nm_m": 1.79e-08,
+      "lidar_ratio": 2.6666666666666665,
+      "backscatter_m": 6.7125000000000005e-09
+    },
+    "sample_count": 99
+  },
+  "validation_results": {},
+  "pm25_statistics": {
+    "min": 0.9,
+    "max": 82.2,
+    "median": 7.5,
+    "p25": 4.8,
+    "p30": 5.3,
+    "p50": 7.5,
+    "threshold": 50.0
+  },
+  "station_occlusion": {
+    "03康鹏化学": {
+      "radar_azimuth": 30.9,
+      "geo_azimuth": 282.9,
+      "geo_azimuth_normalized": 282.9,
+      "distance": 5.287,
+      "occlusion_status": "clear",
+      "occl_start": "N/A",
+      "matched_interval_geo": "N/A"
+    },
+    "12建橙新材": {
+      "radar_azimuth": 16.9,
+      "geo_azimuth": 268.9,
+      "geo_azimuth_normalized": 268.9,
+      "distance": 5.276,
+      "occlusion_status": "clear",
+      "occl_start": "N/A",
+      "matched_interval_geo": "N/A"
+    },
+    "14华友钴新材料": {
+      "radar_azimuth": -15.5,
+      "geo_azimuth": 236.5,
+      "geo_azimuth_normalized": 236.5,
+      "distance": 5.008,
+      "occlusion_status": "clear",
+      "occl_start": "N/A",
+      "matched_interval_geo": "N/A"
+    },
+    "16智造新城管委会": {
+      "radar_azimuth": 96.6,
+      "geo_azimuth": 348.6,
+      "geo_azimuth_normalized": 348.6,
+      "distance": 5.347,
+      "occlusion_status": "clear",
+      "occl_start": "N/A",
+      "matched_interval_geo": "N/A"
+    },
+    "20城市森林公园": {
+      "radar_azimuth": 70.2,
+      "geo_azimuth": 322.2,
+      "geo_azimuth_normalized": 322.2,
+      "distance": 3.504,
+      "occlusion_status": "clear",
+      "occl_start": "N/A",
+      "matched_interval_geo": "N/A"
+    },
+    "01兆和化工": {
+      "radar_azimuth": 36.6,
+      "geo_azimuth": 288.6,
+      "geo_azimuth_normalized": 288.6,
+      "distance": 5.771,
+      "occlusion_status": "clear",
+      "occl_start": "N/A",
+      "matched_interval_geo": "N/A"
+    },
+    "02元立金属制品": {
+      "radar_azimuth": 29.3,
+      "geo_azimuth": 281.3,
+      "geo_azimuth_normalized": 281.3,
+      "distance": 6.05,
+      "occlusion_status": "clear",
+      "occl_start": "N/A",
+      "matched_interval_geo": "N/A"
+    },
+    "04硅宝化工": {
+      "radar_azimuth": 31.1,
+      "geo_azimuth": 283.1,
+      "geo_azimuth_normalized": 283.1,
+      "distance": 4.461,
+      "occlusion_status": "clear",
+      "occl_start": "N/A",
+      "matched_interval_geo": "N/A"
+    },
+    "05浙大衢州研究院": {
+      "radar_azimuth": 30.0,
+      "geo_azimuth": 282.0,
+      "geo_azimuth_normalized": 282.0,
+      "distance": 5.678,
+      "occlusion_status": "clear",
+      "occl_start": "N/A",
+      "matched_interval_geo": "N/A"
+    },
+    "07胡涂硅科技": {
+      "radar_azimuth": 18.1,
+      "geo_azimuth": 270.1,
+      "geo_azimuth_normalized": 270.1,
+      "distance": 5.074,
+      "occlusion_status": "clear",
+      "occl_start": "N/A",
+      "matched_interval_geo": "N/A"
+    },
+    "10衢州英特高分子材料": {
+      "radar_azimuth": 38.8,
+      "geo_azimuth": 290.8,
+      "geo_azimuth_normalized": 290.8,
+      "distance": 5.357,
+      "occlusion_status": "clear",
+      "occl_start": "N/A",
+      "matched_interval_geo": "N/A"
+    },
+    "15杭氧气体": {
+      "radar_azimuth": 28.9,
+      "geo_azimuth": 280.9,
+      "geo_azimuth_normalized": 280.9,
+      "distance": 4.834,
+      "occlusion_status": "clear",
+      "occl_start": "N/A",
+      "matched_interval_geo": "N/A"
+    },
+    "17豪邦化工": {
+      "radar_azimuth": 36.1,
+      "geo_azimuth": 288.1,
+      "geo_azimuth_normalized": 288.1,
+      "distance": 4.461,
+      "occlusion_status": "clear",
+      "occl_start": "N/A",
+      "matched_interval_geo": "N/A"
+    },
+    "19建华南杭药业": {
+      "radar_azimuth": 35.2,
+      "geo_azimuth": 287.2,
+      "geo_azimuth_normalized": 287.2,
+      "distance": 5.144,
+      "occlusion_status": "clear",
+      "occl_start": "N/A",
+      "matched_interval_geo": "N/A"
+    }
+  },
+  "statistics": {
+    "total_files": 4143,
+    "total_time_points": 2457,
+    "blocked_angles_count": 12710,
+    "clean_periods_count": 15,
+    "calibration_date": "2026-09-03 14:33:51"
+  }
+}

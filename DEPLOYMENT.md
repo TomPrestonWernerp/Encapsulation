@@ -2,13 +2,13 @@
 
 ## 交付状态
 
-源码、三部分输入/三数组输出合同、鉴权、部署文件和工程测试已实现。算法方交付的预训练权重、训练归一化、标定和遮挡资产已装入 `model_bundle`，权重严格匹配原09网络，本地真实模型HTTP链路已通过。启动后应为health=200、ready=200；若ready=503，按模型状态接口和容器日志排查。
+源码、三部分输入/三数组输出合同、鉴权、部署文件和工程测试已实现。东阳0917与衢州0920的预训练权重、训练归一化、标定和遮挡资产分别放在 `model_bundles/dongyang` 和 `model_bundles/quzhou`，两套权重均按各自网络结构严格加载。启动后应为health=200、ready=200；任一已配置模型加载失败时ready=503。
 
 Docker镜像不包含密钥、不包含模型权重、不包含archive/v1或测试合成资产。生产计算资产通过只读卷独立挂载。默认只绑定127.0.0.1，供本机HTTPS反向代理使用。
 
 ## 1. 环境
 
-2026-09-18 复核：初始部署建议 4 vCPU/8GB/50GB SSD、CPU 单 worker。0917 真实周期在Windows HTTP路径约5.3～7.0秒/周期，Linux容器单帧约4.13秒。同平台结果逐值一致，Windows/Linux跨平台最大绝对误差0.0001。目标服务器仍须实测内存峰值和并发吞吐。详见[真实输出一致性与服务器配置评估](output/真实输出一致性与服务器配置评估.md)。
+2026-09-20 复核：初始部署建议 4 vCPU/8GB/50GB SSD、CPU 单 worker。东阳周期约5.3～7.0秒，衢州本机真实周期约4～9秒（含接口序列化时间）。两套模型同时常驻会高于单模型内存，目标服务器仍须实测内存峰值和并发吞吐。
 
 - Linux x86_64，Docker Engine + Compose插件；镜像采用Python3.12 CPU版本。
 - 建议起始资源为4核/8GB内存；300秒客户端超时和最终吞吐须在目标机压测后确定。
@@ -43,7 +43,7 @@ python3 -c 'import secrets; print(secrets.token_hex(32))'
 |---|---|
 | API_KEY | 必填，至少16字符，无空白ASCII；建议32字节随机十六进制 |
 | BIND_HOST | 127.0.0.1，只暴露给本机代理 |
-| BIND_PORT | 8000 |
+| BIND_PORT | 14541 |
 | OUTPUT_PRECISION | 三个结果数组及距离默让4位，与0917导出入口一致 |
 | MAX_REQUEST_BODY_MB | 64，总请求体上限 |
 | WEB_CONCURRENCY | 1 |
@@ -56,22 +56,29 @@ python3 -c 'import secrets; print(secrets.token_hex(32))'
 
 ## 3. 模型包
 
-当前 `model_bundle` 已准备完成。补充config留档在vendor/provided/config.py，服务不会直接import它执行目录创建操作。训练用的2.46GB processed_data.pkl、旧反演pkl和图片都不进入服务或镜像。
+当前 `model_bundles` 下已准备两个模型包。服务不执行模型包内的 Python 配置，只读取本地受信任 manifest/JSON/权重并校验SHA256。东阳和衢州的巨型训练pkl、全量RAW、Excel和图片都不进入服务或镜像。
 
 预训练模式布局：
 
 ```text
-model_bundle/
-  manifest.json
-  pretrained_combined.pth
-  normalization.json
-  calibration.json
-  blocked_angles.json
+model_bundles/
+  dongyang/
+    manifest.json
+    pretrained_combined.pth
+    normalization.json
+    calibration.json
+    blocked_angles.json
+  quzhou/
+    manifest.json
+    pretrained_combined.pth
+    normalization.json
+    calibration.json
+    blocked_angles.json
 ```
 
-manifest已登记所有资产SHA256。完整0917 config已确认 `USE_SEGMENTED_INVERSION=true`、`MOLECULAR_LIDAR_RATIO=8*pi/3`，输入和输出均使用RAW前250门的距离轴。当前 `reviewed_by_algorithm_owner=false` 只保留两项对接待确认：服务站点别名到上游编号的映射，以及12个未落入遮挡区间的角度按原源码回退0.3km。
+manifest已登记所有资产SHA256。东阳使用RAW前250门的源距离轴；衢州按原 ModelTest_11 入口使用0～7.5km原生250门。两个模型包的 `reviewed_by_algorithm_owner=false` 表示英文站点别名到上游真实编号的映射仍待联调确认，不影响当前算法数值回归。
 
-新地区/RL模型仍须按 `bundle_templates` 制作独立模型包并完成严格结构和科学验收，不允许缺权重时随机初始化。
+新地区仍须制作独立模型包、声明唯一 `lidar_sn` 和 `runtime_adapter`，并完成严格结构与数值验收。启动时会拒绝重复 `lidar_sn`；不允许缺权重时随机初始化或 `strict=False` 加载。
 
 算法只接受训练集原有normalization，禁止用当次输入计算新均值标准差。可信pickle转换命令见交接文档。运行服务不接收文件路径、可执行配置或上传模型。
 
@@ -85,8 +92,8 @@ docker compose run --rm --no-deps inversion-api python -m scripts.check_bundle -
 docker compose up -d
 docker compose ps
 docker compose logs --tail=100 inversion-api
-curl -i http://127.0.0.1:8000/health
-curl -i http://127.0.0.1:8000/ready
+curl -i http://127.0.0.1:14541/health
+curl -i http://127.0.0.1:14541/ready
 ```
 
 Docker HEALTHCHECK检查/ready，资产缺失时容器会显示unhealthy，而不是误显示算法可用。仍可通过/health和鉴权后的/api/v2/model/status排查。只要容器进程未崩溃，Compose不会因为unhealthy自动重启。
@@ -95,7 +102,7 @@ Docker HEALTHCHECK检查/ready，资产缺失时容器会显示unhealthy，而�
 
 ## 5. 公网HTTPS
 
-不要直接用HTTP在公网传密钥。可在宿主机已有HTTPS反向代理后转发到127.0.0.1:8000；以下仅为Nginx location示意，证书、域名、防火墙由服务器管理员配置：
+不要直接用HTTP在公网传密钥。可在宿主机已有HTTPS反向代理后转发到127.0.0.1:14541；以下仅为Nginx location示意，证书、域名、防火墙由服务器管理员配置：
 
 ```nginx
 location / {
@@ -105,7 +112,7 @@ location / {
     proxy_send_timeout 300s;
     proxy_set_header Host $host;
     proxy_set_header X-Forwarded-Proto $scheme;
-    proxy_pass http://127.0.0.1:8000;
+    proxy_pass http://127.0.0.1:14541;
 }
 ```
 

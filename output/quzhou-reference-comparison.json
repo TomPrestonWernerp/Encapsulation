@@ -1,0 +1,236 @@
+{
+  "passed": true,
+  "case_count": 5,
+  "tolerance": 0.0001,
+  "total_exact_mismatches": 1428,
+  "total_outside_tolerance": 0,
+  "total_null_mask_mismatches": 0,
+  "max_absolute_error": 0.00010000000000331966,
+  "cases": [
+    {
+      "passed": true,
+      "expected_rows": 500,
+      "actual_rows": 500,
+      "exact_mismatches": 528,
+      "outside_tolerance": 0,
+      "null_mask_mismatches": 0,
+      "max_absolute_error": 0.00010000000000331966,
+      "tolerance": 0.0001,
+      "fields": {
+        "HAngle": {
+          "exact_mismatches": 0,
+          "outside_tolerance": 0,
+          "null_mask_mismatches": 0,
+          "max_absolute_error": 0.0
+        },
+        "DistanceArray": {
+          "exact_mismatches": 0,
+          "outside_tolerance": 0,
+          "null_mask_mismatches": 0,
+          "max_absolute_error": 0.0
+        },
+        "AlphaArray": {
+          "exact_mismatches": 0,
+          "outside_tolerance": 0,
+          "null_mask_mismatches": 0,
+          "max_absolute_error": 0.0
+        },
+        "PM25Array": {
+          "exact_mismatches": 222,
+          "outside_tolerance": 0,
+          "null_mask_mismatches": 0,
+          "max_absolute_error": 0.00010000000000331966
+        },
+        "PM10Array": {
+          "exact_mismatches": 306,
+          "outside_tolerance": 0,
+          "null_mask_mismatches": 0,
+          "max_absolute_error": 0.00010000000000331966
+        }
+      },
+      "period_id": "20260827000808_252",
+      "model_id": "quzhou-pretrain-20260920",
+      "reference": "..\\颗粒物浓度反演封装-衢州0920\\Test_QZ\\4测试结果\\模型测试\\20260827\\20260827000808_inversion.json"
+    },
+    {
+      "passed": true,
+      "expected_rows": 500,
+      "actual_rows": 500,
+      "exact_mismatches": 637,
+      "outside_tolerance": 0,
+      "null_mask_mismatches": 0,
+      "max_absolute_error": 0.00010000000000331966,
+      "tolerance": 0.0001,
+      "fields": {
+        "HAngle": {
+          "exact_mismatches": 0,
+          "outside_tolerance": 0,
+          "null_mask_mismatches": 0,
+          "max_absolute_error": 0.0
+        },
+        "DistanceArray": {
+          "exact_mismatches": 0,
+          "outside_tolerance": 0,
+          "null_mask_mismatches": 0,
+          "max_absolute_error": 0.0
+        },
+        "AlphaArray": {
+          "exact_mismatches": 0,
+          "outside_tolerance": 0,
+          "null_mask_mismatches": 0,
+          "max_absolute_error": 0.0
+        },
+        "PM25Array": {
+          "exact_mismatches": 318,
+          "outside_tolerance": 0,
+          "null_mask_mismatches": 0,
+          "max_absolute_error": 0.00010000000000331966
+        },
+        "PM10Array": {
+          "exact_mismatches": 319,
+          "outside_tolerance": 0,
+          "null_mask_mismatches": 0,
+          "max_absolute_error": 0.00010000000000331966
+        }
+      },
+      "period_id": "20260828000313_252",
+      "model_id": "quzhou-pretrain-20260920",
+      "reference": "..\\颗粒物浓度反演封装-衢州0920\\Test_QZ\\4测试结果\\模型测试\\20260828\\20260828000313_inversion.json"
+    },
+    {
+      "passed": true,
+      "expected_rows": 500,
+      "actual_rows": 500,
+      "exact_mismatches": 159,
+      "outside_tolerance": 0,
+      "null_mask_mismatches": 0,
+      "max_absolute_error": 0.0001000000000015433,
+      "tolerance": 0.0001,
+      "fields": {
+        "HAngle": {
+          "exact_mismatches": 0,
+          "outside_tolerance": 0,
+          "null_mask_mismatches": 0,
+          "max_absolute_error": 0.0
+        },
+        "DistanceArray": {
+          "exact_mismatches": 0,
+          "outside_tolerance": 0,
+          "null_mask_mismatches": 0,
+          "max_absolute_error": 0.0
+        },
+        "AlphaArray": {
+          "exact_mismatches": 1,
+          "outside_tolerance": 0,
+          "null_mask_mismatches": 0,
+          "max_absolute_error": 9.99999999999994e-05
+        },
+        "PM25Array": {
+          "exact_mismatches": 21,
+          "outside_tolerance": 0,
+          "null_mask_mismatches": 0,
+          "max_absolute_error": 0.0001000000000015433
+        },
+        "PM10Array": {
+          "exact_mismatches": 137,
+          "outside_tolerance": 0,
+          "null_mask_mismatches": 0,
+          "max_absolute_error": 0.0001000000000015433
+        }
+      },
+      "period_id": "20260829000702_252",
+      "model_id": "quzhou-pretrain-20260920",
+      "reference": "..\\颗粒物浓度反演封装-衢州0920\\Test_QZ\\4测试结果\\模型测试\\20260829\\20260829000702_inversion.json"
+    },
+    {
+      "passed": true,
+      "expected_rows": 500,
+      "actual_rows": 500,
+      "exact_mismatches": 68,
+      "outside_tolerance": 0,
+      "null_mask_mismatches": 0,
+      "max_absolute_error": 0.00010000000000331966,
+      "tolerance": 0.0001,
+      "fields": {
+        "HAngle": {
+          "exact_mismatches": 0,
+          "outside_tolerance": 0,
+          "null_mask_mismatches": 0,
+          "max_absolute_error": 0.0
+        },
+        "DistanceArray": {
+          "exact_mismatches": 0,
+          "outside_tolerance": 0,
+          "null_mask_mismatches": 0,
+          "max_absolute_error": 0.0
+        },
+        "AlphaArray": {
+          "exact_mismatches": 1,
+          "outside_tolerance": 0,
+          "null_mask_mismatches": 0,
+          "max_absolute_error": 9.99999999999994e-05
+        },
+        "PM25Array": {
+          "exact_mismatches": 27,
+          "outside_tolerance": 0,
+          "null_mask_mismatches": 0,
+          "max_absolute_error": 0.0001000000000015433
+        },
+        "PM10Array": {
+          "exact_mismatches": 40,
+          "outside_tolerance": 0,
+          "null_mask_mismatches": 0,
+          "max_absolute_error": 0.00010000000000331966
+        }
+      },
+      "period_id": "20260830000208_252",
+      "model_id": "quzhou-pretrain-20260920",
+      "reference": "..\\颗粒物浓度反演封装-衢州0920\\Test_QZ\\4测试结果\\模型测试\\20260830\\20260830000208_inversion.json"
+    },
+    {
+      "passed": true,
+      "expected_rows": 500,
+      "actual_rows": 500,
+      "exact_mismatches": 36,
+      "outside_tolerance": 0,
+      "null_mask_mismatches": 0,
+      "max_absolute_error": 0.00010000000000331966,
+      "tolerance": 0.0001,
+      "fields": {
+        "HAngle": {
+          "exact_mismatches": 0,
+          "outside_tolerance": 0,
+          "null_mask_mismatches": 0,
+          "max_absolute_error": 0.0
+        },
+        "DistanceArray": {
+          "exact_mismatches": 0,
+          "outside_tolerance": 0,
+          "null_mask_mismatches": 0,
+          "max_absolute_error": 0.0
+        },
+        "AlphaArray": {
+          "exact_mismatches": 0,
+          "outside_tolerance": 0,
+          "null_mask_mismatches": 0,
+          "max_absolute_error": 0.0
+        },
+        "PM25Array": {
+          "exact_mismatches": 13,
+          "outside_tolerance": 0,
+          "null_mask_mismatches": 0,
+          "max_absolute_error": 0.00010000000000331966
+        },
+        "PM10Array": {
+          "exact_mismatches": 23,
+          "outside_tolerance": 0,
+          "null_mask_mismatches": 0,
+          "max_absolute_error": 0.00010000000000331966
+        }
+      },
+      "period_id": "20260831000542_252",
+      "model_id": "quzhou-pretrain-20260920",
+      "reference": "..\\颗粒物浓度反演封装-衢州0920\\Test_QZ\\4测试结果\\模型测试\\20260831\\20260831000542_inversion.json"
+    }
+  ]
+}

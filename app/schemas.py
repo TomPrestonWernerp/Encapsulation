@@ -142,7 +142,7 @@ class AirQualityRecord(TimedRecord):
 class WeatherRecord(TimedRecord):
     WeatherSN: str = Field(min_length=1, max_length=128)
     WeatherArray: list[MetricName] = Field(min_length=1, max_length=256,
-        description="English metric identifiers: temperature, relative_humidity, wind_speed, wind_direction; precipitation and pressure are optional for the current engine. Legacy Chinese aliases remain accepted.")
+        description="English metric identifiers include temperature, relative_humidity, wind_speed, wind_direction, precipitation and pressure. Required metrics are selected by the deployed model contract for LidarSN; legacy Chinese aliases remain accepted.")
     ValueArray: list[MetricNumber] = Field(min_length=1, max_length=256)
 
     @model_validator(mode="after")
