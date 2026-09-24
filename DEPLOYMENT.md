@@ -6,6 +6,24 @@
 
 Docker镜像不包含密钥、不包含模型权重、不包含archive/v1或测试合成资产。生产计算资产通过只读卷独立挂载。默认只绑定127.0.0.1，供本机HTTPS反向代理使用。
 
+## 线上实例：47.114.39.208（2026-09-23）
+
+本次已在指定服务器的 `/opt/Encapsulation` 单独部署 `inversion-api`，没有停止、重建或删除已有服务。服务器原先没有 Docker；本次安装 Docker Engine 24.0.9 与 Compose 插件 2.26.1。该实例 `.env` 中 `BIND_HOST=0.0.0.0`、`BIND_PORT=14541`、`ENABLE_DOCS=true`，仅此实例覆盖下文的默认本机绑定与文档关闭设置。固定 API 密钥保存在该目录的 `.env`（权限 0600）；不要把整个文件交给第三方。
+
+本次从华为云 SWR 按不可变摘要拉取 `swr.cn-east-3.myhuaweicloud.com/zetc/particle-grid-inversion-api@sha256:06e77a13d629d40499afd83bd7b694658f9d328690b54efb0f968a5f1b22617c`，本机标记为 `particle-grid-inversion-api:0.1.6` 供现有 Compose 文件使用；模型权重独立保存在只读挂载的 `model_bundles`。已验证容器 healthy、本机 `/health=200`、`/ready=200`、鉴权模型状态返回两套模型，以及衢州 495 射线完整周期返回 500 条结果，与参考输出比较无超出容差的值、无空值掩码差异。
+
+```bash
+cd /opt/Encapsulation
+docker compose ps
+docker compose logs --tail=100 inversion-api
+curl -fsS http://127.0.0.1:14541/health
+curl -fsS http://127.0.0.1:14541/ready
+# 只重建本项目的服务；不操作服务器其他容器
+docker compose up -d --no-build --no-deps inversion-api
+```
+
+直连地址为 `http://47.114.39.208:14541`，Swagger 为 `/docs`。截至本次服务器本机测试，从当前本机网络访问公网端口仍超时：宿主机防火墙未启用且端口已绑定全部地址，需核对该 ECS 的阿里云安全组入方向 TCP 14541 及其他上游网络策略，放行后从外部重新验证。公网 HTTP 不会加密 API 密钥，不应直接作为第三方正式调用地址；第三方接入前应配置 HTTPS 反向代理或等效加密通道。本次遵守“不动已有服务”，未擅自修改现有 80/443 代理、域名或云安全组。
+
 ## 1. 环境
 
 2026-09-20 复核：初始部署建议 4 vCPU/8GB/50GB SSD、CPU 单 worker。东阳周期约5.3～7.0秒，衢州本机真实周期约4～9秒（含接口序列化时间）。两套模型同时常驻会高于单模型内存，目标服务器仍须实测内存峰值和并发吞吐。
