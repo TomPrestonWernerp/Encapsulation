@@ -6,7 +6,17 @@
 
 Docker镜像不包含密钥、不包含模型权重、不包含archive/v1或测试合成资产。生产计算资产通过只读卷独立挂载。默认只绑定127.0.0.1，供本机HTTPS反向代理使用。
 
-## 线上实例：47.114.39.208（2026-09-23）
+## 当前线上版本：0.1.7（2026-09-28）
+
+服务器 `47.114.39.208` 的服务目录为 `/opt/Encapsulation`，Compose 仅更新了 `inversion-api`，监听公网 `14541`。当前镜像为 `swr.cn-east-3.myhuaweicloud.com/zetc/particle-grid-inversion-api:0.1.7`，发布时的不可变摘要为 `sha256:54f14b54ecd9497d9ecc8f0654b1b2ca63a6aece885b42c73b9e68d843ddd07c`。模型权重仍保存在原只读卷；仅更新了衢州 manifest 的真实设备编号映射与说明文件，`.env` 和其他服务未修改。
+
+上线前备份位于 `/opt/Encapsulation/archive/release-0.1.7-20260928-161933`，包含原 Compose 配置和衢州 manifest、README；原 `particle-grid-inversion-api:0.1.6` 镜像标签仍保留。回退时仅恢复这三个文件，再运行 `docker compose up -d --no-build --no-deps inversion-api`，无需执行 `down` 或清理其他容器。
+
+上线验收：容器 `healthy`，公网 `/health` 返回版本 `0.1.7`，`/ready` 返回两套模型就绪，鉴权 `/api/v2/model/status` 返回两套模型；对接方实际 `inversion_request(1).json` 通过公网接口返回 HTTP 200，衢州周期 `20260926175543_252` 输出 500 条结果、17 条提示。此验收说明接口运行和请求兼容，不代表第三方已完成科学精度验收。
+
+公网地址目前是明文 HTTP。正式向第三方传输密钥和数据前，应配置 HTTPS 或等效加密通道；本次未修改现有代理、域名或其他服务。
+
+## 首次部署记录：0.1.6（2026-09-23，历史）
 
 本次已在指定服务器的 `/opt/Encapsulation` 单独部署 `inversion-api`，没有停止、重建或删除已有服务。服务器原先没有 Docker；本次安装 Docker Engine 24.0.9 与 Compose 插件 2.26.1。该实例 `.env` 中 `BIND_HOST=0.0.0.0`、`BIND_PORT=14541`、`ENABLE_DOCS=true`，仅此实例覆盖下文的默认本机绑定与文档关闭设置。固定 API 密钥保存在该目录的 `.env`（权限 0600）；不要把整个文件交给第三方。
 
@@ -22,7 +32,7 @@ curl -fsS http://127.0.0.1:14541/ready
 docker compose up -d --no-build --no-deps inversion-api
 ```
 
-直连地址为 `http://47.114.39.208:14541`，Swagger 为 `/docs`。截至本次服务器本机测试，从当前本机网络访问公网端口仍超时：宿主机防火墙未启用且端口已绑定全部地址，需核对该 ECS 的阿里云安全组入方向 TCP 14541 及其他上游网络策略，放行后从外部重新验证。公网 HTTP 不会加密 API 密钥，不应直接作为第三方正式调用地址；第三方接入前应配置 HTTPS 反向代理或等效加密通道。本次遵守“不动已有服务”，未擅自修改现有 80/443 代理、域名或云安全组。
+直连地址为 `http://47.114.39.208:14541`，Swagger 为 `/docs`。首次部署时外网验证尚未通过；2026-09-28 的 0.1.7 发布已从本机通过公网地址完成外网调用验证。公网 HTTP 不会加密 API 密钥，不应直接作为第三方正式调用地址；第三方接入前应配置 HTTPS 反向代理或等效加密通道。未擅自修改现有 80/443 代理、域名或云安全组。
 
 ## 1. 环境
 
@@ -105,14 +115,14 @@ manifest已登记所有资产SHA256。东阳使用RAW前250门的源距离轴；
 已发布的 Linux/amd64 镜像：
 
 ```text
-swr.cn-east-3.myhuaweicloud.com/zetc/particle-grid-inversion-api:0.1.6
-sha256:06e77a13d629d40499afd83bd7b694658f9d328690b54efb0f968a5f1b22617c
+swr.cn-east-3.myhuaweicloud.com/zetc/particle-grid-inversion-api:0.1.7
+sha256:54f14b54ecd9497d9ecc8f0654b1b2ca63a6aece885b42c73b9e68d843ddd07c
 ```
 
 可按不可变摘要拉取：
 
 ```bash
-docker pull swr.cn-east-3.myhuaweicloud.com/zetc/particle-grid-inversion-api@sha256:06e77a13d629d40499afd83bd7b694658f9d328690b54efb0f968a5f1b22617c
+docker pull swr.cn-east-3.myhuaweicloud.com/zetc/particle-grid-inversion-api@sha256:54f14b54ecd9497d9ecc8f0654b1b2ca63a6aece885b42c73b9e68d843ddd07c
 ```
 
 镜像不内置 `.pth` 权重；仍须按第3节准备 `model_bundles` 并只读挂载到 `/models`。
