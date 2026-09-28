@@ -17,6 +17,7 @@ WEATHER_TO_ORIGINAL = {
     "wind_direction": "风向角度", "temperature": "温度",
 }
 WEATHER_ALIASES = {original: public for public, original in WEATHER_TO_ORIGINAL.items()}
+WEATHER_ALIASES["humidity"] = "relative_humidity"
 
 
 def weather_name(name: str) -> str:
@@ -24,7 +25,10 @@ def weather_name(name: str) -> str:
 
 
 def air_name(name: str) -> str:
-    return "PM2.5" if name == "PM25" else "CO" if name in ("CO*10", "CO×10") else name
+    aliases = {"PM25": "PM2.5", "pm2.5": "PM2.5", "pm25": "PM2.5",
+               "pm10": "PM10", "so2": "SO2", "no2": "NO2", "vocs": "VOCs", "VOCS": "VOCs",
+               "CO*10": "CO", "CO×10": "CO"}
+    return aliases.get(name, name)
 
 
 def metric_names(names, values, canonical=lambda name: name):

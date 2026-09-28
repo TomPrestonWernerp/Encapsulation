@@ -4,12 +4,13 @@
   "region_id": "quzhou",
   "model_id": "quzhou-pretrain-20260920",
   "lidar_sn": "ZJQZKC_330803_06_01",
-  "weather_sn": "QZ_14_HUAYOU_WEATHER",
+  "weather_sn": "02260800014",
+  "legacy_weather_sn": "QZ_14_HUAYOU_WEATHER",
   "model_type": "pretrain",
   "distance_policy": "native_grid_ignore_source_distance",
   "reviewed_by_algorithm_owner": false,
   "assumptions": [
-    "QZ_14_HUAYOU 等英文站点编号为接口部署映射，需平台方确认后可仅修改本地 manifest。",
+    "五个训练锚点采用平台提供的实际设备编号；原 QZ_* 编号仅保留兼容既有请求。",
     "按衢州 ModelTest_11 原入口将 RAW 映射到 250×500 原生网格，原始 DistanceArray 不参与计算。",
     "衢州 pressure 按训练Excel原值尺度传入（样例约99.0），不在接口层换算；物理单位待算法方确认。"
   ],
@@ -220,7 +221,8 @@
         "region": "C",
         "lon": 118.8523219,
         "lat": 28.90515956,
-        "air_sn": "QZ_03_KANGPENG"
+        "air_sn": "02260800003",
+        "legacy_air_sn": "QZ_03_KANGPENG"
       },
       "12建橙新材": {
         "distance": 5.276,
@@ -234,7 +236,8 @@
         "region": "H",
         "lon": 118.8510854,
         "lat": 28.89367165,
-        "air_sn": "QZ_12_JIANCHENG"
+        "air_sn": "02260800012",
+        "legacy_air_sn": "QZ_12_JIANCHENG"
       },
       "14华友钴新材料": {
         "distance": 5.008,
@@ -249,7 +252,8 @@
         "region": "I",
         "lon": 118.8624066,
         "lat": 28.86968238,
-        "air_sn": "QZ_14_HUAYOU"
+        "air_sn": "02260800014",
+        "legacy_air_sn": "QZ_14_HUAYOU"
       },
       "16智造新城管委会": {
         "distance": 5.347,
@@ -263,7 +267,8 @@
         "region": "K",
         "lon": 118.8943678,
         "lat": 28.94170506,
-        "air_sn": "QZ_16_MANAGEMENT"
+        "air_sn": "02260800016",
+        "legacy_air_sn": "QZ_16_MANAGEMENT"
       },
       "20城市森林公园": {
         "distance": 3.504,
@@ -277,7 +282,8 @@
         "region": "N",
         "lon": 118.8832237,
         "lat": 28.91948792,
-        "air_sn": "QZ_20_FOREST_PARK"
+        "air_sn": "02260800020",
+        "legacy_air_sn": "QZ_20_FOREST_PARK"
       }
     }
   },

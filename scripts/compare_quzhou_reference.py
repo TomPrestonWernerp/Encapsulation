@@ -12,11 +12,11 @@ from app.schemas import InversionRequest
 from app.services.registry import ModelRuntimeRegistry
 
 STATIONS = [
-    ("14", "QZ_14_HUAYOU", "B"),
-    ("12", "QZ_12_JIANCHENG", "A"),
-    ("03", "QZ_03_KANGPENG", "A"),
-    ("20", "QZ_20_FOREST_PARK", "C"),
-    ("16", "QZ_16_MANAGEMENT", "C"),
+    ("14", "02260800014", "B"),
+    ("12", "02260800012", "A"),
+    ("03", "02260800003", "A"),
+    ("20", "02260800020", "C"),
+    ("16", "02260800016", "C"),
 ]
 
 
@@ -56,7 +56,7 @@ def build_request(source: Path, period: str):
         })
     weather_row = rows["14"]
     weather = [{
-        "WeatherSN": "QZ_14_HUAYOU_WEATHER", "PeriodId": period_id, "Date": when.isoformat(),
+        "WeatherSN": "02260800014", "PeriodId": period_id, "Date": when.isoformat(),
         "WeatherArray": ["temperature", "relative_humidity", "pressure", "wind_speed", "wind_direction"],
         "ValueArray": [float(weather_row.iloc[index]) for index in range(3, 8)],
     }]

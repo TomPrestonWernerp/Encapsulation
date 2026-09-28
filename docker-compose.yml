@@ -2,7 +2,7 @@ services:
   inversion-api:
     build:
       context: .
-    image: particle-grid-inversion-api:0.1.6
+    image: particle-grid-inversion-api:0.1.7
     restart: unless-stopped
     init: true
     ports:

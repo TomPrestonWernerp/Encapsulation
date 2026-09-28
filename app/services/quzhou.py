@@ -26,14 +26,16 @@ SOURCE_DIR = Path(__file__).resolve().parents[2] / "vendor" / "quzhou"
 _IMPORT_LOCK = threading.Lock()
 
 AIR_REQUIRED_BY_TYPE = {
-    "A": ("PM2.5", "PM10", "SO2", "NO2", "VOCs", "PM1_0", "TSP"),
+    "A": ("PM2.5", "PM10", "SO2", "NO2", "VOCs"),
     # The supplied 14-Huayou test workbook has no SO2/NO2 columns. The original
     # TypeBFeatureBuilder therefore produces zero for both; they are not public
     # required inputs for this exact trained version.
-    "B": ("PM2.5", "PM10", "VOCs", "PM1_0", "TSP"),
-    "C": ("PM2.5", "PM10", "VOCs", "PM1_0", "TSP"),
+    "B": ("PM2.5", "PM10", "VOCs"),
+    "C": ("PM2.5", "PM10", "VOCs"),
 }
-WEATHER_REQUIRED = ("temperature", "relative_humidity", "pressure", "wind_speed", "wind_direction")
+AIR_OPTIONAL_ZERO_FILLED = ("PM1_0", "TSP")
+WEATHER_REQUIRED = ("temperature", "relative_humidity")
+WEATHER_OPTIONAL_DEFAULTED = {"pressure": 101.3, "wind_speed": 2.0, "wind_direction": 180.0}
 WEATHER_INTERNAL = {
     "temperature": "温度", "relative_humidity": "湿度", "pressure": "气压",
     "wind_speed": "风速", "wind_direction": "风向",
@@ -48,6 +50,7 @@ class QuzhouManifest(StrictModel):
     model_id: str = Field(min_length=1, max_length=128)
     lidar_sn: str = Field(min_length=1, max_length=128)
     weather_sn: str = Field(min_length=1, max_length=128)
+    legacy_weather_sn: str | None = Field(default=None, min_length=1, max_length=128)
     model_type: str
     distance_policy: str
     reviewed_by_algorithm_owner: bool
@@ -81,6 +84,12 @@ class QuzhouManifest(StrictModel):
             raise ValueError("衢州模型必须配置五个唯一区域锚点")
         if len({v["air_sn"] for v in stations.values()}) != 5:
             raise ValueError("衢州五个参考站必须映射不同 AirSN")
+        primary = {v["air_sn"] for v in stations.values()}
+        legacy = [v["legacy_air_sn"] for v in stations.values() if v.get("legacy_air_sn")]
+        if len(legacy) != len(set(legacy)) or primary.intersection(legacy):
+            raise ValueError("衢州 AirSN 兼容别名必须唯一且不能与实际编号冲突")
+        if self.legacy_weather_sn == self.weather_sn:
+            raise ValueError("衢州 WeatherSN 兼容别名不能与实际编号相同")
         return self
 
 
@@ -192,6 +201,8 @@ def quzhou_input_contract(manifest: QuzhouManifest):
         entries.append({
             "AirSN": station["air_sn"], "role": f"region_{sectors[name]['region_code']}",
             "station_type": station_type, "required_metrics": list(AIR_REQUIRED_BY_TYPE[station_type]),
+            "optional_zero_filled_metrics": list(AIR_OPTIONAL_ZERO_FILLED),
+            "accepted_legacy_AirSN": [station["legacy_air_sn"]] if station.get("legacy_air_sn") else [],
         })
     return {
         "engine": "quzhou-model-test-11-compatible", "region_id": manifest.region_id,
@@ -199,19 +210,40 @@ def quzhou_input_contract(manifest: QuzhouManifest):
         "model_id": manifest.model_id, "distance_policy": manifest.distance_policy,
         "reviewed_by_algorithm_owner": manifest.reviewed_by_algorithm_owner,
         "assumptions": manifest.assumptions, "air_quality": entries,
-        "weather": [{"WeatherSN": manifest.weather_sn, "required_metrics": list(WEATHER_REQUIRED)}],
-        "air_units": {key: "ug/m^3" for key in sorted({x for values in AIR_REQUIRED_BY_TYPE.values() for x in values})},
+        "weather": [{"WeatherSN": manifest.weather_sn, "required_metrics": list(WEATHER_REQUIRED),
+                     "optional_defaulted_metrics": WEATHER_OPTIONAL_DEFAULTED,
+                     "accepted_legacy_WeatherSN": [manifest.legacy_weather_sn] if manifest.legacy_weather_sn else []}],
+        "air_units": {key: "ug/m^3" for key in sorted({x for values in AIR_REQUIRED_BY_TYPE.values() for x in values} | set(AIR_OPTIONAL_ZERO_FILLED))},
         "weather_units": {"temperature": "degC", "relative_humidity": "%", "pressure": "source-station scale", "wind_speed": "m/s", "wind_direction": "degree"},
-        "aliases": {"PM25": "PM2.5"}, "extra_input_policy": "ignore_with_warning",
-        "missing_input_policy": "reject_422", "grid": {"angle_count": 500, "distance_count": 250},
+        "aliases": {"PM25": "PM2.5", "pm2.5": "PM2.5", "so2": "SO2", "no2": "NO2", "vocs": "VOCs", "VOCS": "VOCs", "humidity": "relative_humidity"},
+        "extra_input_policy": "ignore_with_warning",
+        "missing_input_policy": "reject_required_only; source_builder_defaults_with_warning_for_optional",
+        "station_to_radar_distance_policy": "fixed_in_model_bundle_not_requested",
+        "grid": {"angle_count": 500, "distance_count": 250},
     }
 
 
 def select_quzhou_inputs(payload: InversionRequest, manifest: QuzhouManifest):
     if payload.radar.rays[0].LidarSN != manifest.lidar_sn:
         raise InputContractError("LidarSN 不匹配衢州部署模型")
-    air = {record.AirSN: record for record in payload.air_quality}
-    weather = {record.WeatherSN: record for record in payload.weather_records}
+    aliases = {station["legacy_air_sn"]: station["air_sn"]
+               for station in manifest.config["STATIONS"].values() if station.get("legacy_air_sn")}
+    air = {}
+    for record in payload.air_quality:
+        sn = aliases.get(record.AirSN, record.AirSN)
+        if sn in air:
+            raise InputContractError("同一衢州模型站点不能同时使用实际编号和兼容别名提交",
+                                     [{"loc": ["air_quality", record.AirSN], "type": "duplicate_model_station",
+                                       "message": f"与 {air[sn].AirSN} 指向同一站点"}])
+        air[sn] = record
+    weather = {}
+    for record in payload.weather_records:
+        sn = manifest.weather_sn if record.WeatherSN == manifest.legacy_weather_sn else record.WeatherSN
+        if sn in weather:
+            raise InputContractError("同一衢州气象站不能同时使用实际编号和兼容别名提交",
+                                     [{"loc": ["weather", record.WeatherSN], "type": "duplicate_model_station",
+                                       "message": f"与 {weather[sn].WeatherSN} 指向同一气象站"}])
+        weather[sn] = record
     details, warnings, selected = [], [], {}
     expected_air = {station["air_sn"] for station in manifest.config["STATIONS"].values()}
 
@@ -229,8 +261,12 @@ def select_quzhou_inputs(payload: InversionRequest, manifest: QuzhouManifest):
         absent = sorted(set(required) - values.keys())
         if absent:
             missing(["air_quality", sn, "AirArray"], absent)
-        selected[sn] = {AIR_INTERNAL.get(k, k): values[k] for k in required if k in values}
-        extras = [k for k in record.AirArray if air_name(k) not in required]
+        used = set(required) | set(AIR_OPTIONAL_ZERO_FILLED)
+        selected[sn] = {AIR_INTERNAL.get(k, k): values[k] for k in used if k in values}
+        for key in AIR_OPTIONAL_ZERO_FILLED:
+            if key not in values:
+                warnings.append(f"空气质量站 {sn} 缺少 {key}：原特征构建器使用 0；结果需算法方验收")
+        extras = [k for k in record.AirArray if air_name(k) not in used]
         if extras:
             warnings.append(f"空气质量站 {sn} 的指标未参与当前模型计算: {', '.join(extras)}")
     if manifest.weather_sn not in weather:
@@ -242,8 +278,12 @@ def select_quzhou_inputs(payload: InversionRequest, manifest: QuzhouManifest):
         absent = sorted(set(WEATHER_REQUIRED) - values.keys())
         if absent:
             missing(["weather", manifest.weather_sn, "WeatherArray"], absent)
-        selected_weather = {WEATHER_INTERNAL[k]: values[k] for k in WEATHER_REQUIRED if k in values}
-        extras = [weather_name(k) for k in record.WeatherArray if weather_name(k) not in WEATHER_REQUIRED]
+        used_weather = set(WEATHER_REQUIRED) | set(WEATHER_OPTIONAL_DEFAULTED)
+        selected_weather = {WEATHER_INTERNAL[k]: values[k] for k in used_weather if k in values}
+        for key, default in WEATHER_OPTIONAL_DEFAULTED.items():
+            if key not in values:
+                warnings.append(f"气象站 {manifest.weather_sn} 缺少 {key}：原特征构建器使用默认值 {default}；结果需算法方验收")
+        extras = [weather_name(k) for k in record.WeatherArray if weather_name(k) not in used_weather]
         if extras:
             warnings.append(f"气象站 {manifest.weather_sn} 的指标未参与当前模型计算: {', '.join(extras)}")
     for sn in sorted(air.keys() - expected_air):
@@ -252,7 +292,7 @@ def select_quzhou_inputs(payload: InversionRequest, manifest: QuzhouManifest):
         warnings.append(f"气象站 {sn} 未参与当前模型计算")
     if details:
         raise InputContractError("缺少衢州模型必需站点或监测指标，请查看 details", details)
-    return selected, selected_weather, warnings
+    return selected, selected_weather, warnings, air
 
 
 class QuzhouRuntime:
@@ -307,7 +347,7 @@ class QuzhouRuntime:
 
     def compute(self, payload: InversionRequest, request_id: str, precision: int):
         started = perf_counter()
-        selected_air, selected_weather, warnings = select_quzhou_inputs(payload, self.manifest)
+        selected_air, selected_weather, warnings, by_sn = select_quzhou_inputs(payload, self.manifest)
         rays = payload.radar.rays
         config = self.manifest.config
         distances = np.linspace(0, config["RADAR_RANGE"], config["DISTANCE_GATES"])
@@ -328,7 +368,6 @@ class QuzhouRuntime:
         weather_row = pd.Series(selected_weather)
         extractor = self.ff.SectorSignalExtractor()
         records = {}
-        by_sn = {record.AirSN: record for record in payload.air_quality}
         for station_name, station in config["STATIONS"].items():
             sector = config["TRAINING_STATION_SECTORS"][station_name]
             air_record = by_sn[station["air_sn"]]
@@ -343,7 +382,9 @@ class QuzhouRuntime:
             # Type B's supplied workbook intentionally omits SO2/NO2; the
             # delivered builder records warnings and writes zero into those two
             # trained feature positions. Preserve that exact source behavior.
-            allowed_warnings = {"SO2", "NO2"} if builder_type == "B" else set()
+            allowed_warnings = {"PM1_0", "TSP", "气压", "风速", "风向"}
+            if builder_type == "B":
+                allowed_warnings.update(("SO2", "NO2"))
             unexpected_warnings = set(feature_warnings) - allowed_warnings
             if unexpected_warnings or features.shape != (expected_dimension,) or not np.isfinite(features).all():
                 raise ComputationError(f"{station_name} 特征构建失败: {feature_warnings}")
@@ -373,7 +414,7 @@ class QuzhouRuntime:
             raise ComputationError("没有可输出的有效衢州网格")
         warnings.append("输出按衢州 0920 ModelTest_11 口径：原生 250×500 网格，仅 NaN 转为 null。")
         if not self.manifest.reviewed_by_algorithm_owner:
-            warnings.append("衢州模型与代码已封装；英文 AirSN/WeatherSN 部署映射待平台方确认。")
+            warnings.append("衢州站点已按平台实际设备编号映射；模型科学结果仍待算法方验收。")
         return {
             "request_id": request_id, "period_id": rays[0].PeriodId, "lidar_sn": rays[0].LidarSN,
             "algorithm": {"engine": "quzhou-model-test-11-compatible", "runtime_adapter": self.manifest.runtime_adapter,
