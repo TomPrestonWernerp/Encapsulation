@@ -1,0 +1,9 @@
+# Incremental production release. The pinned 0.1.7 image has the same
+# dependency/runtime stack; 0.1.8 changes only the application version and
+# lightweight Swagger UI settings. Model assets remain on a read-only mount.
+FROM swr.cn-east-3.myhuaweicloud.com/zetc/particle-grid-inversion-api@sha256:54f14b54ecd9497d9ecc8f0654b1b2ca63a6aece885b42c73b9e68d843ddd07c
+USER root
+COPY --chown=api:api app /app/app
+COPY --chown=api:api vendor /app/vendor
+COPY --chown=api:api scripts /app/scripts
+USER api

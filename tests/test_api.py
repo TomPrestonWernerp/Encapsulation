@@ -119,6 +119,15 @@ def test_openapi_three_part_contract(client):
     assert any(s.get("type") == "array" for s in fields["properties"]["weather"]["anyOf"])
 
 
+def test_swagger_does_not_expand_or_highlight_large_payloads(client):
+    html = client.get("/docs").text
+    assert '"syntaxHighlight": false' in html
+    assert '"defaultModelsExpandDepth": -1' in html
+    assert '"docExpansion": "none"' in html
+    assert '"deepLinking": false' in html
+    assert '"validatorUrl": null' in html
+
+
 def test_flexible_validation_and_missing_model(client):
     raw = flexible_payload()
     assert client.post("/api/v2/validate", headers=HEADERS, json=raw).status_code == 200

@@ -45,6 +45,15 @@ def create_app(settings=None, runtime_factory=ModelRuntimeRegistry):
         docs_url="/docs" if settings.docs_enabled else None,
         redoc_url=None,
         openapi_url="/openapi.json" if settings.docs_enabled else None,
+        # Full-cycle requests/responses are several MB. Keep the interactive docs
+        # lightweight; syntax highlighting such payloads can stall a browser tab.
+        swagger_ui_parameters={
+            "syntaxHighlight": False,
+            "defaultModelsExpandDepth": -1,
+            "docExpansion": "none",
+            "deepLinking": False,
+            "validatorUrl": None,
+        },
         lifespan=lifespan,
     )
     application.state.runtime = None
