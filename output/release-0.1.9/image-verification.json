@@ -1,0 +1,597 @@
+{
+  "passed": true,
+  "port": 14543,
+  "checks": {
+    "health_version": true,
+    "two_models_ready": true,
+    "unauthorized": true,
+    "wrong_key": true,
+    "authenticated_status": true,
+    "lightweight_swagger": true,
+    "dongyang_results_unchanged": true,
+    "dongyang_warnings_unchanged": true
+  },
+  "cases": [
+    {
+      "request_file": "quzhou-reference.json",
+      "http_status": 200,
+      "request_sha256": "456869151ca79b595da011a80b694df2283bb38f4e894c63ed3a1b84dacb0767",
+      "period_id": "20260827000808_252",
+      "algorithm": {
+        "engine": "quzhou-model-test-11-compatible",
+        "runtime_adapter": "quzhou_1026",
+        "region_id": "quzhou",
+        "model_id": "quzhou-pretrain-20261026",
+        "model_type": "pretrain",
+        "bundle_sha256": "7934bebcda1f5e7a23e2415d856ce6074c68ae6da315cf613db3aac43f28fc86",
+        "distance_policy": "native_grid_ignore_source_distance",
+        "reviewed_by_algorithm_owner": false,
+        "output_mask_policy": "source-nan-only-v1",
+        "density_debiased": true,
+        "density_debias_mode": "frame2d",
+        "alpha_policy": "physical-extinction-unchanged-by-density-debias"
+      },
+      "result_sha256": "26f2849022fa9b492a3d5c6097e8f88f288b36c3b8b30b40868d4974640935b3",
+      "warnings_sha256": "1b401e4b38c0fb3d898976067214da3a87b213076930fd008961875e64c699c7",
+      "result_count": 500,
+      "warning_count": 3,
+      "processing_ms": 6499.97,
+      "passed": true
+    },
+    {
+      "request_file": "dongyang-demo.json",
+      "http_status": 200,
+      "request_sha256": "79984bdd371af3b392387554e319da70c7cae5d53ac33ee91c3cf0536b45fea6",
+      "period_id": "20250801000501_84",
+      "algorithm": {
+        "engine": "model-test-11-compatible",
+        "model_id": "dongyang-pretrain-20260706",
+        "runtime_adapter": "dongyang_0917",
+        "region_id": "dongyang",
+        "model_type": "pretrain",
+        "bundle_sha256": "adad15f41c93b66bb868574ac1c3d321e0c751a8c41fe2e3fd298d0df49b28d0",
+        "distance_policy": "source_frame_first_250",
+        "reviewed_by_algorithm_owner": false,
+        "output_mask_policy": "source-nan-only-v1"
+      },
+      "result_sha256": "f75e39e8b90b4dca4be2cfd3e5fcb6836b86bd732446e835a52073b4fe943c2f",
+      "warnings_sha256": "637b40be207beb9c23e44666815a4b4f7980e16bf6df56395c61803469620e42",
+      "result_count": 500,
+      "warning_count": 3,
+      "processing_ms": 4542.21,
+      "passed": true
+    },
+    {
+      "request_file": "quzhou-optional-defaults-request.json",
+      "http_status": 200,
+      "request_sha256": "958e793ff345aaeb97b6007f39cf4c2cc14dcf1cb404516e6b671d873c71cd4a",
+      "period_id": "20260827000808_252",
+      "algorithm": {
+        "engine": "quzhou-model-test-11-compatible",
+        "runtime_adapter": "quzhou_1026",
+        "region_id": "quzhou",
+        "model_id": "quzhou-pretrain-20261026",
+        "model_type": "pretrain",
+        "bundle_sha256": "7934bebcda1f5e7a23e2415d856ce6074c68ae6da315cf613db3aac43f28fc86",
+        "distance_policy": "native_grid_ignore_source_distance",
+        "reviewed_by_algorithm_owner": false,
+        "output_mask_policy": "source-nan-only-v1",
+        "density_debiased": true,
+        "density_debias_mode": "frame2d",
+        "alpha_policy": "physical-extinction-unchanged-by-density-debias"
+      },
+      "result_sha256": "ec6f2229a678f1d5809045b2b97203a15bdf038c16c4b702bd11a06572927ca0",
+      "warnings_sha256": "05f11cf9516e8e79fcb4b60c82cd0714f923ab08a096343ece5547792990cb8c",
+      "result_count": 500,
+      "warning_count": 17,
+      "processing_ms": 5434.61,
+      "passed": true
+    }
+  ],
+  "model_status": {
+    "ready": true,
+    "reason": null,
+    "selection_key": "radar.rays[*].LidarSN",
+    "region_field_required": false,
+    "models": [
+      {
+        "ready": true,
+        "lidar_sn": "DONGY_322100_03_03",
+        "region_id": "dongyang",
+        "model_id": "dongyang-pretrain-20260706",
+        "runtime_adapter": "dongyang_0917",
+        "reviewed_by_algorithm_owner": false,
+        "assumptions": [
+          "AIR_DONGYANG_ENV_BUILDING, AIR_GUANGSHA_COLLEGE and WEATHER_DONGYANG are API deployment aliases pending final mapping to upstream platform identifiers.",
+          "Twelve delivered blocked angles are not covered by an occlusion interval; the 0917 source fallback of 0.3 km is registered explicitly."
+        ],
+        "input_contract": {
+          "engine": "model-test-11-compatible",
+          "lidar_sn": "DONGY_322100_03_03",
+          "model_id": "dongyang-pretrain-20260706",
+          "distance_policy": "source_frame_first_250",
+          "reviewed_by_algorithm_owner": false,
+          "assumptions": [
+            "AIR_DONGYANG_ENV_BUILDING, AIR_GUANGSHA_COLLEGE and WEATHER_DONGYANG are API deployment aliases pending final mapping to upstream platform identifiers.",
+            "Twelve delivered blocked angles are not covered by an occlusion interval; the 0917 source fallback of 0.3 km is registered explicitly."
+          ],
+          "unmapped_blocked_default_km": 0.3,
+          "air_quality": [
+            {
+              "AirSN": "AIR_DONGYANG_ENV_BUILDING",
+              "role": "reference_a",
+              "required_metrics": [
+                "PM2.5",
+                "PM10",
+                "CO",
+                "NO2",
+                "O3",
+                "SO2"
+              ]
+            },
+            {
+              "AirSN": "AIR_GUANGSHA_COLLEGE",
+              "role": "reference_b",
+              "required_metrics": [
+                "PM2.5",
+                "PM10",
+                "CO",
+                "NO2",
+                "O3",
+                "SO2"
+              ]
+            }
+          ],
+          "weather": [
+            {
+              "WeatherSN": "WEATHER_DONGYANG",
+              "required_metrics": [
+                "temperature",
+                "relative_humidity",
+                "wind_speed",
+                "wind_direction"
+              ]
+            }
+          ],
+          "air_units": {
+            "PM2.5": "ug/m^3",
+            "PM10": "ug/m^3",
+            "CO": "mg/m^3",
+            "NO2": "ug/m^3",
+            "O3": "ug/m^3",
+            "SO2": "ug/m^3"
+          },
+          "weather_units": {
+            "temperature": "degC",
+            "relative_humidity": "%",
+            "wind_speed": "m/s",
+            "wind_direction": "degree"
+          },
+          "aliases": {
+            "PM25": "PM2.5",
+            "CO*10": "CO / 10",
+            "CO×10": "CO / 10"
+          },
+          "extra_input_policy": "ignore_with_warning",
+          "missing_input_policy": "reject_422",
+          "grid": {
+            "angle_count": 500,
+            "distance_count": 250
+          }
+        }
+      },
+      {
+        "ready": true,
+        "lidar_sn": "ZJQZKC_330803_06_01",
+        "region_id": "quzhou",
+        "model_id": "quzhou-pretrain-20261026",
+        "runtime_adapter": "quzhou_1026",
+        "reviewed_by_algorithm_owner": false,
+        "assumptions": [
+          "五个训练锚点采用平台提供的实际设备编号；原 QZ_* 编号仅保留兼容既有请求。",
+          "按衢州 ModelTest_11 原入口将 RAW 映射到 250×500 原生网格，原始 DistanceArray 不参与计算。",
+          "衢州 pressure 按训练Excel原值尺度传入（样例约99.0），不在接口层换算；物理单位待算法方确认。",
+          "1026 交付启用二维逐帧浓度径向去偏；无足够数据的角度因子取1。AlphaArray 保留物理消光，不随 PM 去偏重算。",
+          "使用 1026 配套权重、训练 metadata.normalization、标定、遮挡和密度资产；未重新训练或重新拟合。"
+        ],
+        "input_contract": {
+          "engine": "quzhou-model-test-11-compatible",
+          "region_id": "quzhou",
+          "selection_key": "radar.rays[*].LidarSN",
+          "lidar_sn": "ZJQZKC_330803_06_01",
+          "model_id": "quzhou-pretrain-20261026",
+          "distance_policy": "native_grid_ignore_source_distance",
+          "reviewed_by_algorithm_owner": false,
+          "assumptions": [
+            "五个训练锚点采用平台提供的实际设备编号；原 QZ_* 编号仅保留兼容既有请求。",
+            "按衢州 ModelTest_11 原入口将 RAW 映射到 250×500 原生网格，原始 DistanceArray 不参与计算。",
+            "衢州 pressure 按训练Excel原值尺度传入（样例约99.0），不在接口层换算；物理单位待算法方确认。",
+            "1026 交付启用二维逐帧浓度径向去偏；无足够数据的角度因子取1。AlphaArray 保留物理消光，不随 PM 去偏重算。",
+            "使用 1026 配套权重、训练 metadata.normalization、标定、遮挡和密度资产；未重新训练或重新拟合。"
+          ],
+          "air_quality": [
+            {
+              "AirSN": "02260800003",
+              "role": "region_C",
+              "station_type": "A",
+              "required_metrics": [
+                "PM2.5",
+                "PM10",
+                "SO2",
+                "NO2",
+                "VOCs"
+              ],
+              "optional_zero_filled_metrics": [
+                "PM1_0",
+                "TSP"
+              ],
+              "accepted_legacy_AirSN": [
+                "QZ_03_KANGPENG"
+              ]
+            },
+            {
+              "AirSN": "02260800012",
+              "role": "region_B",
+              "station_type": "A",
+              "required_metrics": [
+                "PM2.5",
+                "PM10",
+                "SO2",
+                "NO2",
+                "VOCs"
+              ],
+              "optional_zero_filled_metrics": [
+                "PM1_0",
+                "TSP"
+              ],
+              "accepted_legacy_AirSN": [
+                "QZ_12_JIANCHENG"
+              ]
+            },
+            {
+              "AirSN": "02260800014",
+              "role": "region_A",
+              "station_type": "B",
+              "required_metrics": [
+                "PM2.5",
+                "PM10",
+                "VOCs"
+              ],
+              "optional_zero_filled_metrics": [
+                "PM1_0",
+                "TSP"
+              ],
+              "accepted_legacy_AirSN": [
+                "QZ_14_HUAYOU"
+              ]
+            },
+            {
+              "AirSN": "02260800016",
+              "role": "region_E",
+              "station_type": "C",
+              "required_metrics": [
+                "PM2.5",
+                "PM10",
+                "VOCs"
+              ],
+              "optional_zero_filled_metrics": [
+                "PM1_0",
+                "TSP"
+              ],
+              "accepted_legacy_AirSN": [
+                "QZ_16_MANAGEMENT"
+              ]
+            },
+            {
+              "AirSN": "02260800020",
+              "role": "region_D",
+              "station_type": "C",
+              "required_metrics": [
+                "PM2.5",
+                "PM10",
+                "VOCs"
+              ],
+              "optional_zero_filled_metrics": [
+                "PM1_0",
+                "TSP"
+              ],
+              "accepted_legacy_AirSN": [
+                "QZ_20_FOREST_PARK"
+              ]
+            }
+          ],
+          "weather": [
+            {
+              "WeatherSN": "02260800014",
+              "required_metrics": [
+                "temperature",
+                "relative_humidity"
+              ],
+              "optional_defaulted_metrics": {
+                "pressure": 101.3,
+                "wind_speed": 2.0,
+                "wind_direction": 180.0
+              },
+              "accepted_legacy_WeatherSN": [
+                "QZ_14_HUAYOU_WEATHER"
+              ]
+            }
+          ],
+          "air_units": {
+            "NO2": "ug/m^3",
+            "PM10": "ug/m^3",
+            "PM1_0": "ug/m^3",
+            "PM2.5": "ug/m^3",
+            "SO2": "ug/m^3",
+            "TSP": "ug/m^3",
+            "VOCs": "ug/m^3"
+          },
+          "weather_units": {
+            "temperature": "degC",
+            "relative_humidity": "%",
+            "pressure": "source-station scale",
+            "wind_speed": "m/s",
+            "wind_direction": "degree"
+          },
+          "aliases": {
+            "PM25": "PM2.5",
+            "pm2.5": "PM2.5",
+            "so2": "SO2",
+            "no2": "NO2",
+            "vocs": "VOCs",
+            "VOCS": "VOCs",
+            "humidity": "relative_humidity"
+          },
+          "extra_input_policy": "ignore_with_warning",
+          "missing_input_policy": "reject_required_only; source_builder_defaults_with_warning_for_optional",
+          "station_to_radar_distance_policy": "fixed_in_model_bundle_not_requested",
+          "grid": {
+            "angle_count": 500,
+            "distance_count": 250
+          }
+        }
+      }
+    ],
+    "input_contracts": [
+      {
+        "engine": "model-test-11-compatible",
+        "lidar_sn": "DONGY_322100_03_03",
+        "model_id": "dongyang-pretrain-20260706",
+        "distance_policy": "source_frame_first_250",
+        "reviewed_by_algorithm_owner": false,
+        "assumptions": [
+          "AIR_DONGYANG_ENV_BUILDING, AIR_GUANGSHA_COLLEGE and WEATHER_DONGYANG are API deployment aliases pending final mapping to upstream platform identifiers.",
+          "Twelve delivered blocked angles are not covered by an occlusion interval; the 0917 source fallback of 0.3 km is registered explicitly."
+        ],
+        "unmapped_blocked_default_km": 0.3,
+        "air_quality": [
+          {
+            "AirSN": "AIR_DONGYANG_ENV_BUILDING",
+            "role": "reference_a",
+            "required_metrics": [
+              "PM2.5",
+              "PM10",
+              "CO",
+              "NO2",
+              "O3",
+              "SO2"
+            ]
+          },
+          {
+            "AirSN": "AIR_GUANGSHA_COLLEGE",
+            "role": "reference_b",
+            "required_metrics": [
+              "PM2.5",
+              "PM10",
+              "CO",
+              "NO2",
+              "O3",
+              "SO2"
+            ]
+          }
+        ],
+        "weather": [
+          {
+            "WeatherSN": "WEATHER_DONGYANG",
+            "required_metrics": [
+              "temperature",
+              "relative_humidity",
+              "wind_speed",
+              "wind_direction"
+            ]
+          }
+        ],
+        "air_units": {
+          "PM2.5": "ug/m^3",
+          "PM10": "ug/m^3",
+          "CO": "mg/m^3",
+          "NO2": "ug/m^3",
+          "O3": "ug/m^3",
+          "SO2": "ug/m^3"
+        },
+        "weather_units": {
+          "temperature": "degC",
+          "relative_humidity": "%",
+          "wind_speed": "m/s",
+          "wind_direction": "degree"
+        },
+        "aliases": {
+          "PM25": "PM2.5",
+          "CO*10": "CO / 10",
+          "CO×10": "CO / 10"
+        },
+        "extra_input_policy": "ignore_with_warning",
+        "missing_input_policy": "reject_422",
+        "grid": {
+          "angle_count": 500,
+          "distance_count": 250
+        }
+      },
+      {
+        "engine": "quzhou-model-test-11-compatible",
+        "region_id": "quzhou",
+        "selection_key": "radar.rays[*].LidarSN",
+        "lidar_sn": "ZJQZKC_330803_06_01",
+        "model_id": "quzhou-pretrain-20261026",
+        "distance_policy": "native_grid_ignore_source_distance",
+        "reviewed_by_algorithm_owner": false,
+        "assumptions": [
+          "五个训练锚点采用平台提供的实际设备编号；原 QZ_* 编号仅保留兼容既有请求。",
+          "按衢州 ModelTest_11 原入口将 RAW 映射到 250×500 原生网格，原始 DistanceArray 不参与计算。",
+          "衢州 pressure 按训练Excel原值尺度传入（样例约99.0），不在接口层换算；物理单位待算法方确认。",
+          "1026 交付启用二维逐帧浓度径向去偏；无足够数据的角度因子取1。AlphaArray 保留物理消光，不随 PM 去偏重算。",
+          "使用 1026 配套权重、训练 metadata.normalization、标定、遮挡和密度资产；未重新训练或重新拟合。"
+        ],
+        "air_quality": [
+          {
+            "AirSN": "02260800003",
+            "role": "region_C",
+            "station_type": "A",
+            "required_metrics": [
+              "PM2.5",
+              "PM10",
+              "SO2",
+              "NO2",
+              "VOCs"
+            ],
+            "optional_zero_filled_metrics": [
+              "PM1_0",
+              "TSP"
+            ],
+            "accepted_legacy_AirSN": [
+              "QZ_03_KANGPENG"
+            ]
+          },
+          {
+            "AirSN": "02260800012",
+            "role": "region_B",
+            "station_type": "A",
+            "required_metrics": [
+              "PM2.5",
+              "PM10",
+              "SO2",
+              "NO2",
+              "VOCs"
+            ],
+            "optional_zero_filled_metrics": [
+              "PM1_0",
+              "TSP"
+            ],
+            "accepted_legacy_AirSN": [
+              "QZ_12_JIANCHENG"
+            ]
+          },
+          {
+            "AirSN": "02260800014",
+            "role": "region_A",
+            "station_type": "B",
+            "required_metrics": [
+              "PM2.5",
+              "PM10",
+              "VOCs"
+            ],
+            "optional_zero_filled_metrics": [
+              "PM1_0",
+              "TSP"
+            ],
+            "accepted_legacy_AirSN": [
+              "QZ_14_HUAYOU"
+            ]
+          },
+          {
+            "AirSN": "02260800016",
+            "role": "region_E",
+            "station_type": "C",
+            "required_metrics": [
+              "PM2.5",
+              "PM10",
+              "VOCs"
+            ],
+            "optional_zero_filled_metrics": [
+              "PM1_0",
+              "TSP"
+            ],
+            "accepted_legacy_AirSN": [
+              "QZ_16_MANAGEMENT"
+            ]
+          },
+          {
+            "AirSN": "02260800020",
+            "role": "region_D",
+            "station_type": "C",
+            "required_metrics": [
+              "PM2.5",
+              "PM10",
+              "VOCs"
+            ],
+            "optional_zero_filled_metrics": [
+              "PM1_0",
+              "TSP"
+            ],
+            "accepted_legacy_AirSN": [
+              "QZ_20_FOREST_PARK"
+            ]
+          }
+        ],
+        "weather": [
+          {
+            "WeatherSN": "02260800014",
+            "required_metrics": [
+              "temperature",
+              "relative_humidity"
+            ],
+            "optional_defaulted_metrics": {
+              "pressure": 101.3,
+              "wind_speed": 2.0,
+              "wind_direction": 180.0
+            },
+            "accepted_legacy_WeatherSN": [
+              "QZ_14_HUAYOU_WEATHER"
+            ]
+          }
+        ],
+        "air_units": {
+          "NO2": "ug/m^3",
+          "PM10": "ug/m^3",
+          "PM1_0": "ug/m^3",
+          "PM2.5": "ug/m^3",
+          "SO2": "ug/m^3",
+          "TSP": "ug/m^3",
+          "VOCs": "ug/m^3"
+        },
+        "weather_units": {
+          "temperature": "degC",
+          "relative_humidity": "%",
+          "pressure": "source-station scale",
+          "wind_speed": "m/s",
+          "wind_direction": "degree"
+        },
+        "aliases": {
+          "PM25": "PM2.5",
+          "pm2.5": "PM2.5",
+          "so2": "SO2",
+          "no2": "NO2",
+          "vocs": "VOCs",
+          "VOCS": "VOCs",
+          "humidity": "relative_humidity"
+        },
+        "extra_input_policy": "ignore_with_warning",
+        "missing_input_policy": "reject_required_only; source_builder_defaults_with_warning_for_optional",
+        "station_to_radar_distance_policy": "fixed_in_model_bundle_not_requested",
+        "grid": {
+          "angle_count": 500,
+          "distance_count": 250
+        }
+      }
+    ],
+    "model_id": null,
+    "input_contract": null,
+    "required_assets": [
+      "经算法方确认的配置",
+      "与适配器结构严格匹配的训练权重",
+      "训练集归一化统计量",
+      "系统标定参数",
+      "遮挡区间"
+    ]
+  }
+}

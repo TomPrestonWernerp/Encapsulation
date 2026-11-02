@@ -14,9 +14,12 @@
     "provided-reference-comparison.json",
     "linux-reference-comparison.json",
     "linux-preflight-verification.json",
-    "source-audit.json"
+    "source-audit.json",
+    "image-verification.json"
   ],
   "distinct_real_quzhou_periods": 1,
   "limitation": "1026 delivery has no RAW/station workbooks; no multi-period or scientific accuracy claim",
-  "deployment_status": "not_published"
+  "deployment_status": "image_verified_waiting_for_current_swr_login",
+  "image_acceptance_passed": true,
+  "image_reference_max_abs_error": 0.00010000000000331966
 }
