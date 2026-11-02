@@ -1,0 +1,12 @@
+{
+  "delivery": "quzhou-1026",
+  "config_policy": "static AST constants only; no config execution",
+  "normalization_source": "3中间结果/processed_data.pkl:metadata.normalization",
+  "source_assets_sha256": {
+    "processed_data.pkl": "e4a120960b119582e53bc403010643f3c7bc6e8521bbcd1ea8811acf193dbca5",
+    "calibration_params.json": "dd68461672534115293637a11967c48f3aee821b8cf7abbbecff7ca246e34bd5",
+    "blocked_angles.json": "823fbf7fd23a6db49a0bc44f88a3e266c947fdc675882498a9c85951fcd68a30",
+    "density_radial_profile.json": "de397b328b89911b36bec61200fb7b75b1c539d3142c453510a0a2df2c5c8fa2",
+    "pretrained_combined.pth": "67924ef86fd43cd8319cd68bfe412d9e3b1695ce2ffb8b4e5a72b9c3cb1335da"
+  }
+}

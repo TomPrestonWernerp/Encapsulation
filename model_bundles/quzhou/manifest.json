@@ -1,8 +1,8 @@
 {
   "schema_version": 2,
-  "runtime_adapter": "quzhou_0920",
+  "runtime_adapter": "quzhou_1026",
   "region_id": "quzhou",
-  "model_id": "quzhou-pretrain-20260920",
+  "model_id": "quzhou-pretrain-20261026",
   "lidar_sn": "ZJQZKC_330803_06_01",
   "weather_sn": "02260800014",
   "legacy_weather_sn": "QZ_14_HUAYOU_WEATHER",
@@ -12,7 +12,9 @@
   "assumptions": [
     "五个训练锚点采用平台提供的实际设备编号；原 QZ_* 编号仅保留兼容既有请求。",
     "按衢州 ModelTest_11 原入口将 RAW 映射到 250×500 原生网格，原始 DistanceArray 不参与计算。",
-    "衢州 pressure 按训练Excel原值尺度传入（样例约99.0），不在接口层换算；物理单位待算法方确认。"
+    "衢州 pressure 按训练Excel原值尺度传入（样例约99.0），不在接口层换算；物理单位待算法方确认。",
+    "1026 交付启用二维逐帧浓度径向去偏；无足够数据的角度因子取1。AlphaArray 保留物理消光，不随 PM 去偏重算。",
+    "使用 1026 配套权重、训练 metadata.normalization、标定、遮挡和密度资产；未重新训练或重新拟合。"
   ],
   "unmapped_blocked_default_km": 0.3,
   "config": {
@@ -22,78 +24,201 @@
     "ANGLE_RESOLUTION": 0.72,
     "ANGLE_GATES": 500,
     "YAW_ANGLE": 252,
+    "RADAR_LON": 118.905271,
+    "RADAR_LAT": 28.894573,
     "ANGLE_MIN": -90,
     "ANGLE_MAX": 270,
-    "S_MIN": 10,
-    "S_MAX": 100,
-    "K_PM25_MIN": 0.5,
-    "K_PM25_MAX": 6.0,
-    "K_PM10_MIN": 0.3,
-    "K_PM10_MAX": 3.5,
-    "FEATURE_ORDER_TYPE_A": [
-      "PM25",
-      "PM10",
-      "SO2",
-      "NO2",
-      "VOCs",
-      "PM1_0",
-      "TSP",
-      "Temp",
-      "RH",
-      "Pressure",
-      "WS",
-      "WD",
-      "VPD",
-      "High_RH",
-      "Polluted",
-      "SO2_NO2_ratio",
-      "Hour",
-      "Season"
-    ],
-    "FEATURE_ORDER_TYPE_B": [
-      "PM25",
-      "PM10",
-      "SO2",
-      "NO2",
-      "VOCs",
-      "PM1_0",
-      "TSP",
-      "Temp",
-      "RH",
-      "Pressure",
-      "WS",
-      "WD",
-      "VPD",
-      "High_RH",
-      "Polluted",
-      "SO2_NO2_ratio",
-      "Hour",
-      "Season"
-    ],
-    "FEATURE_ORDER_TYPE_C": [
-      "PM25",
-      "PM10",
-      "VOCs",
-      "PM1_0",
-      "TSP",
-      "Temp",
-      "RH",
-      "Pressure",
-      "WS",
-      "WD",
-      "VPD",
-      "High_RH",
-      "Polluted",
-      "PM25_PM10_ratio",
-      "Hour",
-      "Season"
-    ],
-    "FEATURE_DIM_BY_TYPE": {
-      "A": 18,
-      "B": 18,
-      "C": 16
+    "MICROSTATIONS": {
+      "01兆和化工": {
+        "distance": 5.771,
+        "azimuth": 36.6,
+        "geo_azimuth": 288.6,
+        "sector_width": 15.0,
+        "type": "validate",
+        "station_type": "A",
+        "region": "A",
+        "data_file": "验证站点/01兆和化工.xlsx",
+        "lon": 118.8490872,
+        "lat": 28.91113686
+      },
+      "02元立金属制品": {
+        "distance": 6.05,
+        "azimuth": 29.3,
+        "geo_azimuth": 281.3,
+        "sector_width": 15.0,
+        "type": "validate",
+        "station_type": "A",
+        "region": "B",
+        "data_file": "验证站点/02元立金属制品.xlsx",
+        "lon": 118.8443236,
+        "lat": 28.90521588
+      },
+      "03康鹏化学": {
+        "distance": 5.287,
+        "azimuth": 30.9,
+        "geo_azimuth": 282.9,
+        "sector_width": 15.0,
+        "sector_start": 24.0,
+        "sector_end": 51.0,
+        "type": "train",
+        "station_type": "A",
+        "region": "C",
+        "data_file": "训练站点/03康鹏化学.xlsx",
+        "lon": 118.8523219,
+        "lat": 28.90515956,
+        "air_sn": "02260800003",
+        "legacy_air_sn": "QZ_03_KANGPENG"
+      },
+      "04硅宝化工": {
+        "distance": 4.461,
+        "azimuth": 31.1,
+        "geo_azimuth": 283.1,
+        "sector_width": 15.0,
+        "type": "validate",
+        "station_type": "A",
+        "region": "D",
+        "data_file": "验证站点/04硅宝化工.xlsx",
+        "lon": 118.8606422,
+        "lat": 28.90368702
+      },
+      "05浙大衢州研究院": {
+        "distance": 5.678,
+        "azimuth": 30.0,
+        "geo_azimuth": 282.0,
+        "sector_width": 15.0,
+        "type": "validate",
+        "station_type": "A",
+        "region": "E",
+        "data_file": "验证站点/05浙大衢州研究院.xlsx",
+        "lon": 118.8482128,
+        "lat": 28.90517833
+      },
+      "07胡涂硅科技": {
+        "distance": 5.074,
+        "azimuth": 18.1,
+        "geo_azimuth": 270.1,
+        "sector_width": 15.0,
+        "type": "validate",
+        "station_type": "C",
+        "region": "F",
+        "data_file": "验证站点/07胡涂硅科技.xlsx",
+        "lon": 118.8531526,
+        "lat": 28.89467512
+      },
+      "10衢州英特高分子材料": {
+        "distance": 5.357,
+        "azimuth": 38.8,
+        "geo_azimuth": 290.8,
+        "sector_width": 15.0,
+        "type": "validate",
+        "station_type": "A",
+        "region": "G",
+        "data_file": "验证站点/10衢州英特高分子材料.xlsx",
+        "lon": 118.8538213,
+        "lat": 28.91168001
+      },
+      "12建橙新材": {
+        "distance": 5.276,
+        "azimuth": 16.9,
+        "geo_azimuth": 268.9,
+        "sector_width": 15.0,
+        "sector_start": 1.0,
+        "sector_end": 24.0,
+        "type": "train",
+        "station_type": "A",
+        "region": "H",
+        "data_file": "训练站点/12建橙新材.xlsx",
+        "lon": 118.8510854,
+        "lat": 28.89367165,
+        "air_sn": "02260800012",
+        "legacy_air_sn": "QZ_12_JIANCHENG"
+      },
+      "14华友钴新材料": {
+        "distance": 5.008,
+        "azimuth": -15.5,
+        "geo_azimuth": 236.5,
+        "sector_width": 15.0,
+        "sector_start": -31.0,
+        "sector_end": 1.0,
+        "type": "train",
+        "station_type": "B",
+        "is_meteorology_source": true,
+        "region": "I",
+        "data_file": "训练站点/14华友钴新材料.xlsx",
+        "lon": 118.8624066,
+        "lat": 28.86968238,
+        "air_sn": "02260800014",
+        "legacy_air_sn": "QZ_14_HUAYOU"
+      },
+      "15杭氧气体": {
+        "distance": 4.834,
+        "azimuth": 28.9,
+        "geo_azimuth": 280.9,
+        "sector_width": 15.0,
+        "type": "validate",
+        "station_type": "A",
+        "region": "J",
+        "data_file": "验证站点/15杭氧气体.xlsx",
+        "lon": 118.8565008,
+        "lat": 28.90277373
+      },
+      "16智造新城管委会": {
+        "distance": 5.347,
+        "azimuth": 96.6,
+        "geo_azimuth": 348.6,
+        "sector_width": 15.0,
+        "sector_start": 81.0,
+        "sector_end": 111.0,
+        "type": "train",
+        "station_type": "C",
+        "region": "K",
+        "data_file": "训练站点/16智造新城管委会.xlsx",
+        "lon": 118.8943678,
+        "lat": 28.94170506,
+        "air_sn": "02260800016",
+        "legacy_air_sn": "QZ_16_MANAGEMENT"
+      },
+      "17豪邦化工": {
+        "distance": 4.461,
+        "azimuth": 36.1,
+        "geo_azimuth": 288.1,
+        "sector_width": 15.0,
+        "type": "validate",
+        "station_type": "C",
+        "region": "L",
+        "data_file": "验证站点/17豪邦化工.xlsx",
+        "lon": 118.8617204,
+        "lat": 28.90704649
+      },
+      "19建华南杭药业": {
+        "distance": 5.144,
+        "azimuth": 35.2,
+        "geo_azimuth": 287.2,
+        "sector_width": 15.0,
+        "type": "validate",
+        "station_type": "A",
+        "region": "M",
+        "data_file": "验证站点/19建华南杭药业.xlsx",
+        "lon": 118.8547896,
+        "lat": 28.90823203
+      },
+      "20城市森林公园": {
+        "distance": 3.504,
+        "azimuth": 70.2,
+        "geo_azimuth": 322.2,
+        "sector_width": 15.0,
+        "sector_start": 51.0,
+        "sector_end": 81.0,
+        "type": "train",
+        "station_type": "C",
+        "region": "N",
+        "data_file": "训练站点/20城市森林公园.xlsx",
+        "lon": 118.8832237,
+        "lat": 28.91948792,
+        "air_sn": "02260800020",
+        "legacy_air_sn": "QZ_20_FOREST_PARK"
+      }
     },
-    "STATION_FEATURE_DIM": 18,
     "TRAINING_STATION_SECTORS": {
       "14华友钴新材料": {
         "azimuth": -15.5,
@@ -163,6 +288,10 @@
         "station": "16智造新城管委会"
       }
     },
+    "TOTAL_SECTOR_COVERAGE": [
+      -31.0,
+      111.0
+    ],
     "STATION_DATA_TYPES": {
       "A": [
         "03康鹏化学",
@@ -193,6 +322,147 @@
       "WS",
       "WD"
     ],
+    "S_MIN": 10,
+    "S_MAX": 100,
+    "K_PM25_MIN": 0.5,
+    "K_PM25_MAX": 9.0,
+    "K_PM10_MIN": 0.3,
+    "K_PM10_MAX": 6.0,
+    "PM_MIN_PHYSICAL": 1.0,
+    "PM_MAX_PHYSICAL": 500.0,
+    "PM_GROWTH_FACTOR": 2.0,
+    "AEROSOL_S_RANGES": {
+      "海盐": [
+        10,
+        30
+      ],
+      "硫酸盐": [
+        20,
+        40
+      ],
+      "沙尘": [
+        30,
+        50
+      ],
+      "工业混合": [
+        40,
+        60
+      ],
+      "生物质燃烧": [
+        50,
+        70
+      ],
+      "黑碳主导": [
+        70,
+        100
+      ],
+      "混合型": [
+        30,
+        70
+      ]
+    },
+    "STATION_FEATURE_DIM": 18,
+    "FEATURE_ORDER_TYPE_A": [
+      "PM25",
+      "PM10",
+      "SO2",
+      "NO2",
+      "VOCs",
+      "PM1_0",
+      "TSP",
+      "Temp",
+      "RH",
+      "Pressure",
+      "WS",
+      "WD",
+      "VPD",
+      "High_RH",
+      "Polluted",
+      "SO2_NO2_ratio",
+      "Hour",
+      "Season"
+    ],
+    "FEATURE_ORDER_TYPE_B": [
+      "PM25",
+      "PM10",
+      "SO2",
+      "NO2",
+      "VOCs",
+      "PM1_0",
+      "TSP",
+      "Temp",
+      "RH",
+      "Pressure",
+      "WS",
+      "WD",
+      "VPD",
+      "High_RH",
+      "Polluted",
+      "SO2_NO2_ratio",
+      "Hour",
+      "Season"
+    ],
+    "FEATURE_ORDER_TYPE_C": [
+      "PM25",
+      "PM10",
+      "VOCs",
+      "PM1_0",
+      "TSP",
+      "Temp",
+      "RH",
+      "Pressure",
+      "WS",
+      "WD",
+      "VPD",
+      "High_RH",
+      "Polluted",
+      "PM25_PM10_ratio",
+      "Hour",
+      "Season"
+    ],
+    "FEATURE_DIM_BY_TYPE": {
+      "A": 18,
+      "B": 18,
+      "C": 16
+    },
+    "PRETRAIN_EPOCHS": 300,
+    "PRETRAIN_BATCH_SIZE": 64,
+    "PRETRAIN_LR": 0.0005,
+    "RANGE_FLAT_ENABLE": false,
+    "RANGE_FLAT_GAMMA": 1.0,
+    "RANGE_FLAT_NORM_BAND": [
+      3.5,
+      6.05
+    ],
+    "RANGE_FLAT_MAX_FACTOR": 6.0,
+    "RANGE_FLAT_MIN_FACTOR": 0.4,
+    "DENSITY_DEBIAS_ENABLE": true,
+    "DENSITY_DEBIAS_GAMMA": 0.85,
+    "DENSITY_DEBIAS_R_PROTECT_KM": 0.15,
+    "DENSITY_DEBIAS_D0_KM": 0.5,
+    "DENSITY_DEBIAS_MAX_GAIN": 2.0,
+    "DENSITY_DEBIAS_MIN_GAIN": 0.5,
+    "DENSITY_DEBIAS_REF_BAND": [
+      3.5,
+      5.5
+    ],
+    "DENSITY_DEBIAS_SMOOTH_GATES": 11,
+    "DENSITY_DEBIAS_MIN_VALID_FRAC": 0.4,
+    "DENSITY_DEBIAS_ANGLE_SMOOTH_GATES": 7,
+    "DENSITY_DEBIAS_ANGLE_MARGIN_DEG": 3.0,
+    "ANGULAR_SMOOTH_WINDOW": 3,
+    "ANGULAR_SMOOTH_MARGIN_DEG": 2.0,
+    "INPUT_ANGLE_SMOOTH_WINDOW": 3,
+    "DENSITY_RADIAL_FLATTEN_ENABLE": false,
+    "DENSITY_RADIAL_FLATTEN_GAMMA": 1.0,
+    "DENSITY_RADIAL_FLATTEN_MAX_GAIN": 3.0,
+    "DENSITY_RADIAL_FLATTEN_MIN_GAIN": 0.5,
+    "DENSITY_RADIAL_FLATTEN_REF_BAND": [
+      3.5,
+      5.5
+    ],
+    "DENSITY_RADIAL_FLATTEN_SMOOTH_GATES": 11,
+    "REF_SHARE_WINDOW": 5,
     "HARDWARE_PARAMS": {
       "wavelength_nm": 1550.0,
       "detector_quantum_efficiency": 0.1,
@@ -207,7 +477,8 @@
       "pulse_width_ns": 10.0,
       "detector_area_mm2": 1.0
     },
-    "MOLECULAR_LIDAR_RATIO": 2.6666666666666665,
+    "MOLECULAR_EXTINCTION_1550NM": 0.00036,
+    "MOLECULAR_LIDAR_RATIO": 8.377580409572781,
     "STATIONS": {
       "03康鹏化学": {
         "distance": 5.287,
@@ -219,6 +490,7 @@
         "type": "train",
         "station_type": "A",
         "region": "C",
+        "data_file": "训练站点/03康鹏化学.xlsx",
         "lon": 118.8523219,
         "lat": 28.90515956,
         "air_sn": "02260800003",
@@ -234,6 +506,7 @@
         "type": "train",
         "station_type": "A",
         "region": "H",
+        "data_file": "训练站点/12建橙新材.xlsx",
         "lon": 118.8510854,
         "lat": 28.89367165,
         "air_sn": "02260800012",
@@ -250,6 +523,7 @@
         "station_type": "B",
         "is_meteorology_source": true,
         "region": "I",
+        "data_file": "训练站点/14华友钴新材料.xlsx",
         "lon": 118.8624066,
         "lat": 28.86968238,
         "air_sn": "02260800014",
@@ -265,6 +539,7 @@
         "type": "train",
         "station_type": "C",
         "region": "K",
+        "data_file": "训练站点/16智造新城管委会.xlsx",
         "lon": 118.8943678,
         "lat": 28.94170506,
         "air_sn": "02260800016",
@@ -280,6 +555,7 @@
         "type": "train",
         "station_type": "C",
         "region": "N",
+        "data_file": "训练站点/20城市森林公园.xlsx",
         "lon": 118.8832237,
         "lat": 28.91948792,
         "air_sn": "02260800020",
@@ -290,19 +566,23 @@
   "files": {
     "normalization": {
       "file": "normalization.json",
-      "sha256": "1df507b481046d2d8c63f175008560ef9ba6aa64c407e28e907c7f5a78a11e0a"
+      "sha256": "09f40715427c2eff28ad980f6f72e7c2b695687fc320ce6c17851b793bbb9bda"
     },
     "calibration": {
       "file": "calibration.json",
-      "sha256": "714e9ab01199170dc614a932516afb0df4804a2556b66cc363023e000f5cbf1c"
+      "sha256": "44ef31fe6670f989e566037238eaab4814d6c97b17433fc9ee66442b73d2fd39"
     },
     "blocked": {
       "file": "blocked_angles.json",
-      "sha256": "823fbf7fd23a6db49a0bc44f88a3e266c947fdc675882498a9c85951fcd68a30"
+      "sha256": "6d637115554e914f61fb88ab2fe89716933e9b7a1e40d1d55408669b66c04123"
+    },
+    "density": {
+      "file": "density_radial_profile.json",
+      "sha256": "372e02f4b9a5f00daa2bf0c54a8e5249b9ba0fdeeb365a7e380b73ba63313361"
     },
     "pretrained": {
       "file": "pretrained_combined.pth",
-      "sha256": "dfd0e82c2829e5ffac572e807bef2685f863757d77da4d0a75d8f7b1add8af8f"
+      "sha256": "67924ef86fd43cd8319cd68bfe412d9e3b1695ce2ffb8b4e5a72b9c3cb1335da"
     }
   }
 }

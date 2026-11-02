@@ -67,10 +67,21 @@ def build_request(source: Path, period: str):
 
 
 def compare(expected, actual, tolerance: float):
+    fields = ("HAngle", "DistanceArray", "AlphaArray", "PM25Array", "PM10Array")
+    if len(expected) != len(actual) or any(
+        field not in left or field not in right or
+        isinstance(left[field], list) != isinstance(right[field], list) or
+        (isinstance(left[field], list) and len(left[field]) != len(right[field]))
+        for left, right in zip(expected, actual) for field in fields
+    ):
+        return {"passed": False, "reason": "output shape/field mismatch",
+                "expected_rows": len(expected), "actual_rows": len(actual),
+                "exact_mismatches": 0, "outside_tolerance": 1, "null_mask_mismatches": 0,
+                "max_absolute_error": 0.0, "tolerance": tolerance, "fields": {}}
     report = {}
     exact_total = tolerance_total = null_mismatch = 0
     max_abs = 0.0
-    for field in ("HAngle", "DistanceArray", "AlphaArray", "PM25Array", "PM10Array"):
+    for field in fields:
         exact = within = nulls = 0
         field_max = 0.0
         for expected_row, actual_row in zip(expected, actual):

@@ -12,3 +12,5 @@ model_bundles
 bundle_templates
 local_test_output.json
 *.md
+tmp
+output

@@ -1,0 +1,42 @@
+{
+  "passed": true,
+  "expected_rows": 500,
+  "actual_rows": 500,
+  "exact_mismatches": 260,
+  "outside_tolerance": 0,
+  "null_mask_mismatches": 0,
+  "max_absolute_error": 0.00010000000000331966,
+  "tolerance": 0.0001,
+  "fields": {
+    "HAngle": {
+      "exact_mismatches": 0,
+      "outside_tolerance": 0,
+      "null_mask_mismatches": 0,
+      "max_absolute_error": 0.0
+    },
+    "DistanceArray": {
+      "exact_mismatches": 0,
+      "outside_tolerance": 0,
+      "null_mask_mismatches": 0,
+      "max_absolute_error": 0.0
+    },
+    "AlphaArray": {
+      "exact_mismatches": 1,
+      "outside_tolerance": 0,
+      "null_mask_mismatches": 0,
+      "max_absolute_error": 0.00010000000000000286
+    },
+    "PM25Array": {
+      "exact_mismatches": 79,
+      "outside_tolerance": 0,
+      "null_mask_mismatches": 0,
+      "max_absolute_error": 0.00010000000000331966
+    },
+    "PM10Array": {
+      "exact_mismatches": 180,
+      "outside_tolerance": 0,
+      "null_mask_mismatches": 0,
+      "max_absolute_error": 0.00010000000000331966
+    }
+  }
+}

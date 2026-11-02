@@ -1,0 +1,7 @@
+# Reuse the verified CPU dependency stack. Model assets are mounted separately.
+FROM swr.cn-east-3.myhuaweicloud.com/zetc/particle-grid-inversion-api@sha256:5e1810195cd9af305a2d66234ac9245d18fbc9543a255b0e3855922f6646c402
+USER root
+COPY --chown=api:api app /app/app
+COPY --chown=api:api vendor /app/vendor
+COPY --chown=api:api scripts /app/scripts
+USER api

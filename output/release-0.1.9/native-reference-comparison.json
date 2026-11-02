@@ -1,0 +1,106 @@
+{
+  "passed": true,
+  "case_count": 2,
+  "distinct_periods": 1,
+  "reference_path": "unmodified supplied ModelTester.process_one_frame + save_frame_json",
+  "input_evidence": "historical real request plus explicitly named compatibility variants",
+  "limitation": "1026 delivery contains no RAW/station workbooks; no claim of multi-period paired delivered-data acceptance",
+  "cases": [
+    {
+      "passed": true,
+      "expected_rows": 500,
+      "actual_rows": 500,
+      "exact_mismatches": 0,
+      "outside_tolerance": 0,
+      "null_mask_mismatches": 0,
+      "max_absolute_error": 0.0,
+      "tolerance": 0.0001,
+      "fields": {
+        "HAngle": {
+          "exact_mismatches": 0,
+          "outside_tolerance": 0,
+          "null_mask_mismatches": 0,
+          "max_absolute_error": 0.0
+        },
+        "DistanceArray": {
+          "exact_mismatches": 0,
+          "outside_tolerance": 0,
+          "null_mask_mismatches": 0,
+          "max_absolute_error": 0.0
+        },
+        "AlphaArray": {
+          "exact_mismatches": 0,
+          "outside_tolerance": 0,
+          "null_mask_mismatches": 0,
+          "max_absolute_error": 0.0
+        },
+        "PM25Array": {
+          "exact_mismatches": 0,
+          "outside_tolerance": 0,
+          "null_mask_mismatches": 0,
+          "max_absolute_error": 0.0
+        },
+        "PM10Array": {
+          "exact_mismatches": 0,
+          "outside_tolerance": 0,
+          "null_mask_mismatches": 0,
+          "max_absolute_error": 0.0
+        }
+      },
+      "request_file": "quzhou-reference.json",
+      "request_sha256": "456869151ca79b595da011a80b694df2283bb38f4e894c63ed3a1b84dacb0767",
+      "period_id": "20260827000808_252",
+      "result_sha256": "11dd4d55fda0364d34b7e736e7c1e2ea6bb9eafae14aafe6cd5f5d0b6e41acef",
+      "density_debias_mode": "frame2d",
+      "processing_ms": 7441.53
+    },
+    {
+      "passed": true,
+      "expected_rows": 500,
+      "actual_rows": 500,
+      "exact_mismatches": 0,
+      "outside_tolerance": 0,
+      "null_mask_mismatches": 0,
+      "max_absolute_error": 0.0,
+      "tolerance": 0.0001,
+      "fields": {
+        "HAngle": {
+          "exact_mismatches": 0,
+          "outside_tolerance": 0,
+          "null_mask_mismatches": 0,
+          "max_absolute_error": 0.0
+        },
+        "DistanceArray": {
+          "exact_mismatches": 0,
+          "outside_tolerance": 0,
+          "null_mask_mismatches": 0,
+          "max_absolute_error": 0.0
+        },
+        "AlphaArray": {
+          "exact_mismatches": 0,
+          "outside_tolerance": 0,
+          "null_mask_mismatches": 0,
+          "max_absolute_error": 0.0
+        },
+        "PM25Array": {
+          "exact_mismatches": 0,
+          "outside_tolerance": 0,
+          "null_mask_mismatches": 0,
+          "max_absolute_error": 0.0
+        },
+        "PM10Array": {
+          "exact_mismatches": 0,
+          "outside_tolerance": 0,
+          "null_mask_mismatches": 0,
+          "max_absolute_error": 0.0
+        }
+      },
+      "request_file": "quzhou-reordered.json",
+      "request_sha256": "63fb9f1896407b208abd6f2a73808fa1c9e5137e9feb80ef554862170c5a93ee",
+      "period_id": "20260827000808_252",
+      "result_sha256": "11dd4d55fda0364d34b7e736e7c1e2ea6bb9eafae14aafe6cd5f5d0b6e41acef",
+      "density_debias_mode": "frame2d",
+      "processing_ms": 8529.61
+    }
+  ]
+}

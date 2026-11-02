@@ -12,6 +12,7 @@ from app.services.quzhou import QuzhouRuntime
 RUNTIME_FACTORIES = {
     "dongyang_0917": OriginalRuntime,
     "quzhou_0920": QuzhouRuntime,
+    "quzhou_1026": QuzhouRuntime,
 }
 
 

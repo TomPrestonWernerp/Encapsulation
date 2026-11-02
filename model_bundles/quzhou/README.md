@@ -1,10 +1,23 @@
-# Quzhou 0920 model bundle
+# Quzhou 1026 model bundle
 
-Runtime adapter: `quzhou_0920`
+Runtime adapter: `quzhou_1026`; model ID: `quzhou-pretrain-20261026`.
 
-The manifest, calibration JSON, normalization JSON, and blocked-angle JSON are
+The manifest, calibration JSON, normalization JSON, blocked-angle JSON and
+`density_radial_profile.json` are
 tracked. `pretrained_combined.pth` is intentionally excluded from Git and must
 be copied from the algorithm delivery into this directory before deployment.
+The 1026 weight SHA256 is `67924ef86fd43cd8319cd68bfe412d9e3b1695ce2ffb8b4e5a72b9c3cb1335da`.
+Normalization comes from `processed_data.pkl:metadata.normalization`, not
+`pretrain_stats.json` (which contains training metrics). `provenance.json`
+records the delivered asset hashes. Do not combine the 0920 weights/config
+with this bundle. The old adapter and sources remain available for rollback;
+only one bundle per LidarSN may be placed under the active registry directory.
+
+The source enables frame-wise 2D PM density debiasing. Its 2D builder returns
+unity for unsupported angles; the supplied static fallback branch is retained
+but is not reached by the current builder, despite older source comments.
+Physical alpha is retained. The response exposes
+`algorithm.density_debiased`, `density_debias_mode` and `alpha_policy`.
 
 The public API does not accept a region selector. The registry selects this
 bundle when every radar ray contains `LidarSN=ZJQZKC_330803_06_01`.

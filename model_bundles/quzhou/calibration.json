@@ -384,7 +384,7 @@
   "background_noise": {
     "mean": 91.23932569724352,
     "median": 22.0,
-    "std": 265.87908935546875,
+    "std": 265.7303771972656,
     "mad": 8.0,
     "percentiles": {
       "5": 6.0,
@@ -625,17 +625,18 @@
       "end": 4.0
     },
     "radar_constant": {
-      "median": 2.0087320800398026e+17,
-      "mean": 2.3367852249354166e+17,
-      "std": 7.347515732303138e+16,
+      "median": 3.1438638536721324e+16,
+      "mean": 3.656967429261012e+16,
+      "std": 1.1519146299699642e+16,
       "theoretical": 6.430334934548131e+19,
-      "recommended": 2.0087320800398026e+17,
-      "relative_std": 0.31442837167485965
+      "recommended": 3.1438638536721324e+16,
+      "relative_std": 0.31499176633430925
     },
     "molecular_parameters": {
-      "extinction_1550nm_m": 1.79e-08,
-      "lidar_ratio": 2.6666666666666665,
-      "backscatter_m": 6.7125000000000005e-09
+      "extinction_1550nm_km": 0.00036,
+      "extinction_1550nm_m": 3.6000000000000005e-07,
+      "lidar_ratio": 8.377580409572781,
+      "backscatter_m": 4.297183463481175e-08
     },
     "sample_count": 99
   },
@@ -778,10 +779,10 @@
     }
   },
   "statistics": {
-    "total_files": 4143,
+    "total_files": 25300,
     "total_time_points": 2457,
     "blocked_angles_count": 12710,
     "clean_periods_count": 15,
-    "calibration_date": "2026-09-03 14:33:51"
+    "calibration_date": "2026-10-15 18:01:34"
   }
 }

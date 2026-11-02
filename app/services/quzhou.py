@@ -1,4 +1,4 @@
-"""Adapter for the supplied Quzhou 0920 five-region ModelTest_11 runtime."""
+"""Versioned adapters for the supplied Quzhou five-region ModelTest_11 runtimes."""
 from __future__ import annotations
 
 import hashlib
@@ -23,6 +23,8 @@ from app.services.inputs import InputContractError
 from app.services.inversion import ComputationError, serialize_grid
 
 SOURCE_DIR = Path(__file__).resolve().parents[2] / "vendor" / "quzhou"
+SOURCE_DIR_1026 = SOURCE_DIR.with_name("quzhou_1026")
+SOURCE_DIRS = {"quzhou_0920": SOURCE_DIR, "quzhou_1026": SOURCE_DIR_1026}
 _IMPORT_LOCK = threading.Lock()
 
 AIR_REQUIRED_BY_TYPE = {
@@ -61,11 +63,14 @@ class QuzhouManifest(StrictModel):
 
     @model_validator(mode="after")
     def known_layout(self):
-        if self.runtime_adapter != "quzhou_0920" or self.model_type != "pretrain":
-            raise ValueError("衢州模型包必须使用 quzhou_0920/pretrain 适配器")
+        if self.runtime_adapter not in SOURCE_DIRS or self.model_type != "pretrain":
+            raise ValueError("衢州模型包必须使用已支持的衢州/pretrain 适配器")
         if self.distance_policy != "native_grid_ignore_source_distance":
             raise ValueError("衢州 ModelTest_11 必须使用原生 250 距离门")
-        if set(self.files) != {"normalization", "calibration", "blocked", "pretrained"}:
+        expected_files = {"normalization", "calibration", "blocked", "pretrained"}
+        if self.runtime_adapter == "quzhou_1026":
+            expected_files.add("density")
+        if set(self.files) != expected_files:
             raise ValueError("衢州模型包缺少必需资产")
         config = self.config
         required = {
@@ -74,9 +79,27 @@ class QuzhouManifest(StrictModel):
             "FEATURE_DIM_BY_TYPE", "FEATURE_ORDER_TYPE_A", "FEATURE_ORDER_TYPE_B",
             "FEATURE_ORDER_TYPE_C", "HARDWARE_PARAMS", "MOLECULAR_LIDAR_RATIO",
         }
+        if self.runtime_adapter == "quzhou_1026":
+            required.update({
+                "K_PM25_MIN", "K_PM25_MAX", "K_PM10_MIN", "K_PM10_MAX",
+                "PM_MIN_PHYSICAL", "PM_MAX_PHYSICAL", "PM_GROWTH_FACTOR",
+                "MOLECULAR_EXTINCTION_1550NM", "REF_SHARE_WINDOW",
+                "ANGULAR_SMOOTH_WINDOW", "ANGULAR_SMOOTH_MARGIN_DEG", "INPUT_ANGLE_SMOOTH_WINDOW",
+                "DENSITY_DEBIAS_ENABLE", "DENSITY_DEBIAS_GAMMA", "DENSITY_DEBIAS_R_PROTECT_KM",
+                "DENSITY_DEBIAS_D0_KM", "DENSITY_DEBIAS_MAX_GAIN", "DENSITY_DEBIAS_MIN_GAIN",
+                "DENSITY_DEBIAS_REF_BAND", "DENSITY_DEBIAS_SMOOTH_GATES", "DENSITY_DEBIAS_MIN_VALID_FRAC",
+                "DENSITY_DEBIAS_ANGLE_SMOOTH_GATES", "DENSITY_DEBIAS_ANGLE_MARGIN_DEG",
+                "DENSITY_RADIAL_FLATTEN_ENABLE", "DENSITY_RADIAL_FLATTEN_GAMMA",
+                "DENSITY_RADIAL_FLATTEN_MAX_GAIN", "DENSITY_RADIAL_FLATTEN_MIN_GAIN",
+                "DENSITY_RADIAL_FLATTEN_REF_BAND", "DENSITY_RADIAL_FLATTEN_SMOOTH_GATES",
+                "RANGE_FLAT_ENABLE", "RANGE_FLAT_GAMMA", "RANGE_FLAT_NORM_BAND",
+                "RANGE_FLAT_MAX_FACTOR", "RANGE_FLAT_MIN_FACTOR",
+            })
         missing = required - config.keys()
         if missing:
             raise ValueError(f"衢州 config 缺失: {sorted(missing)}")
+        if self.runtime_adapter == "quzhou_1026" and (config["RANGE_FLAT_ENABLE"] or config["DENSITY_RADIAL_FLATTEN_ENABLE"]):
+            raise ValueError("1026 交付未启用信号层或一维径向拉平，拒绝不配套的配置")
         if config["FEATURE_DIM_BY_TYPE"] != {"A": 18, "B": 18, "C": 16}:
             raise ValueError("衢州模型特征维度必须为 A=18/B=18/C=16")
         stations = config["STATIONS"]
@@ -142,6 +165,17 @@ def load_quzhou_bundle(directory: str):
         blocked = assets["blocked"]
         if not isinstance(blocked.get("blocked_angles"), list) or not isinstance(blocked.get("occlusion_intervals_geo"), list):
             raise BundleError("遮挡文件必须包含 blocked_angles 和 occlusion_intervals_geo")
+        if manifest.runtime_adapter == "quzhou_1026":
+            density = assets["density"]
+            distance = np.asarray(density["r_km"], dtype=float)
+            if distance.ndim != 1 or len(distance) != manifest.config["DISTANCE_GATES"] or not np.isfinite(distance).all():
+                raise BundleError("衢州密度因子距离轴无效")
+            if not np.all(np.diff(distance) > 0) or distance[0] != 0 or distance[-1] != manifest.config["RADAR_RANGE"]:
+                raise BundleError("衢州密度因子必须覆盖完整原生距离轴")
+            for key in ("G_pm25", "G_pm10"):
+                factor = np.asarray(density[key], dtype=float)
+                if factor.shape != distance.shape or not np.isfinite(factor).all() or not np.all(factor > 0):
+                    raise BundleError(f"衢州密度因子 {key} 无效")
         return manifest, assets, paths, hashlib.sha256(raw).hexdigest()
     except BundleError:
         raise
@@ -149,14 +183,15 @@ def load_quzhou_bundle(directory: str):
         raise BundleError(f"衢州模型包校验失败: {exc}") from exc
 
 
-def load_quzhou_modules(config: dict, paths: dict):
+def load_quzhou_modules(config: dict, paths: dict, adapter: str = "quzhou_0920"):
     import torch
 
     os.environ.setdefault("MPLBACKEND", "Agg")
     os.environ.setdefault("MPLCONFIGDIR", str(Path(tempfile.gettempdir()) / "lidar-matplotlib"))
-    source_manifest = json.loads((SOURCE_DIR / "source_manifest.json").read_text(encoding="utf-8"))
+    source_dir = SOURCE_DIRS[adapter]
+    source_manifest = json.loads((source_dir / "source_manifest.json").read_text(encoding="utf-8"))
     for name, expected in source_manifest["sha256"].items():
-        if hashlib.sha256((SOURCE_DIR / name).read_bytes()).hexdigest() != expected:
+        if hashlib.sha256((source_dir / name).read_bytes()).hexdigest() != expected:
             raise BundleError(f"衢州原算法源码校验失败: {name}")
     values = dict(config)
     scratch = str(Path(tempfile.gettempdir()) / "lidar-api-quzhou-runtime")
@@ -170,6 +205,9 @@ def load_quzhou_modules(config: dict, paths: dict):
         "PRETRAINED_MODEL_FILE": str(paths["pretrained"]),
         "VALIDATION_STATIONS": {}, "device": torch.device("cpu"), "print_config": lambda: None,
     })
+    if adapter == "quzhou_1026":
+        values["DENSITY_DEBIAS_FILE"] = str(paths["density"])
+        values["RANGE_FLAT_PROFILE_FILE"] = str(Path(scratch) / "disabled-range-flat.json")
     cfg = ModuleType("config")
     cfg.__dict__.update(values)
     modules = []
@@ -179,7 +217,7 @@ def load_quzhou_modules(config: dict, paths: dict):
             sys.modules["config"] = cfg
             for filename in ("FeatureFusion_04.py", "GridInversion_09.py"):
                 name = "_quzhou_" + filename[:-3] + "_" + uuid.uuid4().hex
-                spec = importlib.util.spec_from_file_location(name, SOURCE_DIR / filename)
+                spec = importlib.util.spec_from_file_location(name, source_dir / filename)
                 module = importlib.util.module_from_spec(spec)
                 spec.loader.exec_module(module)
                 module.print = lambda *args, **kwargs: None
@@ -304,7 +342,7 @@ class QuzhouRuntime:
         if not 1 <= threads <= 16:
             raise BundleError("TORCH_NUM_THREADS 必须在 1..16")
         torch.set_num_threads(threads)
-        self.ff, self.grid = load_quzhou_modules(self.manifest.config, self.paths)
+        self.ff, self.grid = load_quzhou_modules(self.manifest.config, self.paths, self.manifest.runtime_adapter)
         self.model = self.grid.CombinedActor()
         state = torch.load(self.paths["pretrained"], map_location="cpu", weights_only=True)
         if not isinstance(state, dict) or not all(isinstance(v, torch.Tensor) and torch.isfinite(v).all().item() for v in state.values()):
@@ -412,7 +450,15 @@ class QuzhouRuntime:
         valid_cells = sum(v is not None for row in response for v in row["AlphaArray"])
         if not valid_cells:
             raise ComputationError("没有可输出的有效衢州网格")
-        warnings.append("输出按衢州 0920 ModelTest_11 口径：原生 250×500 网格，仅 NaN 转为 null。")
+        version = "1026" if self.manifest.runtime_adapter == "quzhou_1026" else "0920"
+        warnings.append(f"输出按衢州 {version} ModelTest_11 口径：原生 250×500 网格，仅 NaN 转为 null。")
+        postprocessing = {}
+        if self.manifest.runtime_adapter == "quzhou_1026":
+            postprocessing = {"density_debiased": bool(result.get("density_debiased", False)),
+                              "density_debias_mode": result.get("density_debias_mode"),
+                              "alpha_policy": "physical-extinction-unchanged-by-density-debias"}
+            if postprocessing["density_debiased"]:
+                warnings.append("1026 浓度已按交付算法去偏；AlphaArray 保留物理消光，不能由去偏后的 PM 按原 k 值反算。")
         if not self.manifest.reviewed_by_algorithm_owner:
             warnings.append("衢州站点已按平台实际设备编号映射；模型科学结果仍待算法方验收。")
         return {
@@ -422,7 +468,7 @@ class QuzhouRuntime:
                           "model_type": self.manifest.model_type, "bundle_sha256": self.bundle_sha,
                           "distance_policy": self.manifest.distance_policy,
                           "reviewed_by_algorithm_owner": self.manifest.reviewed_by_algorithm_owner,
-                          "output_mask_policy": "source-nan-only-v1"},
+                          "output_mask_policy": "source-nan-only-v1", **postprocessing},
             "grid": {"angle_count": len(response), "distance_count": len(response[0]["DistanceArray"]),
                      "valid_cells": valid_cells, "input_ray_count": len(rays), "distance_unit": "km",
                      "alpha_unit": "km^-1", "pm_unit": "ug/m^3", "angle_coordinate": "radar",

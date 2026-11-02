@@ -1,0 +1,26 @@
+{
+  "delivery": "quzhou-1026",
+  "sha256": {
+    "BlockedAngleAnalysis_02.py": "4771a5b616ca632a420170335a93df18eeaed3144c5cc9555cf11f6b094dc7e1",
+    "config.py": "0dbbe87470cd3205f46d05d293a919fc8521ad4b9cc92ea41948dbb7e0ef4763",
+    "CopyTestPM25Data.py": "093f53e0b9439d1eef5d1178638302fc20b52200baa08c2dd5de6cc43a5cf1c8",
+    "DataCorrection_03.py": "09146e21a98d13ceb67467fb58aa88df8a14fe12d81ab3a28b51b82640c550bd",
+    "delete_358_files.py": "1859988b605360c0d5a11e061b2515fb82453475ec4f3b011bce925d0aa735a8",
+    "DiagnoseAngularSpikes_13.py": "2351c5fa4d3b8be115b21189d962d2f8723c94f2ff45fe98bdea4ba1bc6cfde8",
+    "DiagnoseDensityRadial_12.py": "9bcb5d642ffbe11b9ad73adae9bce4cce64b0c6ecf25d0c086a17f550692492e",
+    "FeatureFusion_04.py": "45abbc4fb4fe20d1e835c89340452d30b4e4872287324fdbdaf7cd4522506767",
+    "GridInversion_09.py": "60441eb20d1316022592d185e713acc52944e91884c629bc1ff62eed0e0f22e7",
+    "HybridInference_08.py": "c38eaf151e76433f3e6a29462a71f9c4285a6cfadcfd5d955e43ae3a89fc86ca",
+    "Json2Excel_01.py": "f8eabfcdfde0754ecf368d130c6440d6194d182b523062e84d042c57a22e0011",
+    "list_data_dir.py": "a75dd390704c1468c6e9bf46d61695d9f224660b9b599c7b46b8e61e41790146",
+    "ModelTest_11.py": "51129b4af3fa7e90a77e489c2a7b485967d49e37c4ed06dcc7b2f0f4b5e31911",
+    "PretrainModel_06.py": "ff1339240585d63f46e2a49a120e0fb48b00dc47b895471b0f508630e3c3c3eb",
+    "PseudoLabelGenerator_05.py": "b6deccce203337ff308150c5ff7d9d7ad418ea265e1875736d88f78864c8d4e2",
+    "read_station_info.py": "8ca0506a379893da08884535cf89e1d3ede75f1f444e9152e5800c92853413f9",
+    "Visualization_10.py": "c5ba8c38d2639c938d9d0313f46b59274789349c96fd64a1bcd08a02962ef206",
+    "VisualizationTest_12.py": "5f6e8fe0431635e3cd118bc8ea642cb5cc326686b0b04a778cc6a3f78561724e",
+    "参考点选取和边界值计算.txt": "b0e64ca61593651d147e0391d9c912b7a1feed34245e41400a1b935389e9c050",
+    "监督预训练损失函数.md": "a6ff2e4ad57946f23db1998ec5efef7972194e8b1dd062c4d5aebf15470c107f",
+    "结果归一化.md": "452e6f30b27bc04eade3a44f80f11d37a5d9bf6d63fec8c206e9610d807f9877"
+  }
+}

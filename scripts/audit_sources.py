@@ -25,7 +25,17 @@ def audit():
         entries.append({"file": path.name, "lines": len(text.splitlines()),
                         "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
                         "config_symbols_missing": sorted(required - names)})
-    return {"config_sha256": hashlib.sha256(config.read_bytes()).hexdigest(), "scripts": entries}
+    quzhou = {}
+    for version in ("quzhou", "quzhou_1026"):
+        directory = root / "vendor" / version
+        manifest = json.loads((directory / "source_manifest.json").read_text(encoding="utf-8"))
+        mismatches = [name for name, expected in manifest["sha256"].items()
+                      if hashlib.sha256((directory / name).read_bytes()).hexdigest() != expected]
+        if mismatches:
+            raise ValueError(f"{version} source SHA256 mismatch: {mismatches}")
+        quzhou[version] = {"file_count": len(manifest["sha256"]), "sha256_verified": True}
+    return {"config_sha256": hashlib.sha256(config.read_bytes()).hexdigest(), "scripts": entries,
+            "quzhou_deliveries": quzhou}
 
 
 if __name__ == "__main__":

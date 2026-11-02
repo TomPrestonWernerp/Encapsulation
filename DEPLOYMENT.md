@@ -1,5 +1,29 @@
 # Linux部署文档 v2
 
+## 0.1.9 / 衢州1026（2026-11-02，本地验收完成、待发布）
+
+代码分支 `release/quzhou-1026-0.1.9`，镜像目标
+`swr.cn-east-3.myhuaweicloud.com/zetc/particle-grid-inversion-api:0.1.9`。
+依赖版本未变，使用 `Dockerfile.release-0.1.9` 从已验证0.1.8不可变摘要增量构建。
+GitHub推送成功后才构建、推送镜像；发布摘要和服务器备份路径待实际完成后补录。
+
+本次必须同时更新代码和衢州模型包，不能只替换镜像。1026权重SHA256：
+`67924ef86fd43cd8319cd68bfe412d9e3b1695ce2ffb8b4e5a72b9c3cb1335da`。
+配套JSON：manifest、normalization、calibration、blocked_angles、density_radial_profile，
+来源见 `model_bundles/quzhou/provenance.json`。训练归一化来自
+`processed_data.pkl:metadata.normalization`，不是训练指标 `pretrain_stats.json`。
+
+模型采用独立版本目录部署，保留旧 `model_bundles` 和旧镜像。先在服务器回环地址启动候选容器，
+通过两模型就绪、鉴权、真实周期、可选缺项请求及东阳0.1.8输出对照后，
+备份原Compose，再仅切换 `inversion-api` 的镜像摘要和模型挂载源。
+重建使用 `--no-build --no-deps --force-recreate --timeout 180`，为在途请求保留退出时间。
+不得覆盖 `.env`，不得对服务器其他服务运行 `down` 或镜像清理。
+
+本地结果：88项现有测试+9项新增测试通过；Windows原入口重跑逐值一致；
+Linux容器与交付参考JSON在0.0001绝对容差内，null差异0；东阳结果/提示与0.1.8一致。
+1026包缺少RAW和微站工作簿，目前仅能复用一个可配对真实周期及兼容变体，
+不代表已完成多周期或科学精度验收。细节见 TEST_REPORT.md 和 output/release-0.1.9。
+
 ## 交付状态
 
 源码、三部分输入/三数组输出合同、鉴权、部署文件和工程测试已实现。东阳0917与衢州0920的预训练权重、训练归一化、标定和遮挡资产分别放在 `model_bundles/dongyang` 和 `model_bundles/quzhou`，两套权重均按各自网络结构严格加载。启动后应为health=200、ready=200；任一已配置模型加载失败时ready=503。

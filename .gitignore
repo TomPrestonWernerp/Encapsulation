@@ -28,3 +28,7 @@ tmp/det-*.json
 tmp/docker-*/
 tmp/qz-*
 tmp/quzhou-*
+archive/releases/
+output/release-0.1.9/*-response.json
+output/release-0.1.9/*-request.json
+output/release-0.1.9/raw/
