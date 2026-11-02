@@ -10,6 +10,8 @@
 - 交付源注释存在一项与实现不符：二维密度构造器总返回数组，无足够数据的角度因子取1；当前不会按低覆盖率触发静态兜底分支。测试以代码实际行为为准，未改动原算法。
 - 配套JSON采用固定LF编码并记录散列；原始交付资产散列另见provenance。Git不提交pth、pickle或新增现场请求/响应。
 
+生产验收：0.1.9镜像已按摘要发布，服务器候选/正式服务均通过鉴权、两模型就绪、真实周期及缺项变体HTTP验收。候选与旧0.1.8东阳结果及提示相同；正式服务与本地镜像的衢州结果在0.0001容差内、null差异0，东阳结果相同。容器healthy，`.env`校验值未变，旧模型目录保留。详见server-candidate-verification.json、server-production-verification.json和server-release.json。
+
 证据：`output/release-0.1.9/native-reference-comparison.json`、`provided-reference-comparison.json`、`linux-reference-comparison.json`、`linux-preflight-verification.json`，以及本地pytest日志。
 1026交付包没有RAW和微站工作簿，因此两次重跑属于**一个真实周期的两种排列**，不能视为两个观测周期；东阳联调使用示例站点数值，也不构成科学精度验收。下面保留旧版本历史验证记录。
 

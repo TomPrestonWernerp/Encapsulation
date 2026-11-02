@@ -1,0 +1,94 @@
+{
+  "version": "0.1.9",
+  "image": "swr.cn-east-3.myhuaweicloud.com/zetc/particle-grid-inversion-api@sha256:812022b6944df44304c78017e4a14bc3adc78af05abe1d92d574d5c9ffbdb070",
+  "image_digest": "sha256:812022b6944df44304c78017e4a14bc3adc78af05abe1d92d574d5c9ffbdb070",
+  "backup_path": "/opt/Encapsulation/archive/release-0.1.9-20261102-144312",
+  "model_directory": "/opt/Encapsulation/releases/0.1.9/model_bundles",
+  "source_commit": "69a388fb157754b5faa3803fd439f3943c9c0550",
+  "status": "deployed_and_verified",
+  "old_image": "particle-grid-inversion-api:0.1.8 sha256:652fd56bbe142ff920258ef9d3d7c74e9e59aa0a95364f982077fe5468d32130",
+  "compose_sha256_before": "fd81fefb7235e6ac12ad25007ecbe391a528cf24faaeadf2b54a4bdf953389f3",
+  "old_dongyang_sha256": "c3cc14fbe334294808566644f0a48f093dcbc726c8155468e78e17173d77384f",
+  "candidate_checks": {
+    "health_version": true,
+    "two_models_ready": true,
+    "unauthorized": true,
+    "wrong_key": true,
+    "authenticated_status": true,
+    "lightweight_swagger": true,
+    "dongyang_results_unchanged": true,
+    "dongyang_warnings_unchanged": true
+  },
+  "candidate_comparisons": {
+    "quzhou-reference.json": {
+      "passed": true,
+      "outside_tolerance": 0,
+      "null_mask_mismatches": 0,
+      "max_absolute_error": 0.00010000000000331966,
+      "tolerance": 0.0001,
+      "warnings_equal": true,
+      "bundle_sha_equal": true
+    },
+    "dongyang-demo.json": {
+      "passed": true,
+      "outside_tolerance": 0,
+      "null_mask_mismatches": 0,
+      "max_absolute_error": 0.0,
+      "tolerance": 0.0001,
+      "warnings_equal": true,
+      "bundle_sha_equal": true
+    },
+    "quzhou-optional-defaults-request.json": {
+      "passed": true,
+      "outside_tolerance": 0,
+      "null_mask_mismatches": 0,
+      "max_absolute_error": 0.00010000000000331966,
+      "tolerance": 0.0001,
+      "warnings_equal": true,
+      "bundle_sha_equal": true
+    }
+  },
+  "env_sha256_unchanged": true,
+  "old_model_directory_untouched": true,
+  "container_health": "healthy",
+  "production_checks": {
+    "health_version": true,
+    "two_models_ready": true,
+    "unauthorized": true,
+    "wrong_key": true,
+    "authenticated_status": true,
+    "lightweight_swagger": true
+  },
+  "production_comparisons": {
+    "quzhou-reference.json": {
+      "passed": true,
+      "outside_tolerance": 0,
+      "null_mask_mismatches": 0,
+      "max_absolute_error": 0.00010000000000331966,
+      "tolerance": 0.0001,
+      "warnings_equal": true,
+      "bundle_sha_equal": true
+    },
+    "dongyang-demo.json": {
+      "passed": true,
+      "outside_tolerance": 0,
+      "null_mask_mismatches": 0,
+      "max_absolute_error": 0.0,
+      "tolerance": 0.0001,
+      "warnings_equal": true,
+      "bundle_sha_equal": true
+    },
+    "quzhou-optional-defaults-request.json": {
+      "passed": true,
+      "outside_tolerance": 0,
+      "null_mask_mismatches": 0,
+      "max_absolute_error": 0.00010000000000331966,
+      "tolerance": 0.0001,
+      "warnings_equal": true,
+      "bundle_sha_equal": true
+    }
+  },
+  "running_image": "swr.cn-east-3.myhuaweicloud.com/zetc/particle-grid-inversion-api@sha256:812022b6944df44304c78017e4a14bc3adc78af05abe1d92d574d5c9ffbdb070 sha256:74007130de540c6a85a111406a246ca5477a32ad57e3b4cc0c2ebc37bdd44354",
+  "recovered_issue": "stop-private-candidate failed: unknown flag: --timeout\nSee 'docker stop --help'.\n Continued from verified candidate using docker stop -t 180; production acceptance passed.",
+  "github_branch": "release/quzhou-1026-0.1.9"
+}

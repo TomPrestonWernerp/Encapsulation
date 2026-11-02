@@ -15,11 +15,19 @@
     "linux-reference-comparison.json",
     "linux-preflight-verification.json",
     "source-audit.json",
-    "image-verification.json"
+    "image-verification.json",
+    "server-candidate-verification.json",
+    "server-production-verification.json",
+    "server-release.json"
   ],
   "distinct_real_quzhou_periods": 1,
   "limitation": "1026 delivery has no RAW/station workbooks; no multi-period or scientific accuracy claim",
-  "deployment_status": "image_verified_waiting_for_current_swr_login",
+  "deployment_status": "deployed_and_verified",
   "image_acceptance_passed": true,
-  "image_reference_max_abs_error": 0.00010000000000331966
+  "image_reference_max_abs_error": 0.00010000000000331966,
+  "image_digest": "sha256:812022b6944df44304c78017e4a14bc3adc78af05abe1d92d574d5c9ffbdb070",
+  "container_health": "healthy",
+  "backup_path": "/opt/Encapsulation/archive/release-0.1.9-20261102-144312",
+  "model_directory": "/opt/Encapsulation/releases/0.1.9/model_bundles",
+  "env_unchanged": true
 }

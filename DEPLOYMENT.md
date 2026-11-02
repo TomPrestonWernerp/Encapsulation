@@ -1,11 +1,32 @@
 # Linux部署文档 v2
 
-## 0.1.9 / 衢州1026（2026-11-02，本地验收完成、待发布）
+## 当前线上版本0.1.9 / 衢州1026（2026-11-02，已发布）
 
 代码分支 `release/quzhou-1026-0.1.9`，镜像目标
 `swr.cn-east-3.myhuaweicloud.com/zetc/particle-grid-inversion-api:0.1.9`。
 依赖版本未变，使用 `Dockerfile.release-0.1.9` 从已验证0.1.8不可变摘要增量构建。
-GitHub推送成功后才构建、推送镜像；发布摘要和服务器备份路径待实际完成后补录。
+已按GitHub新分支推送→镜像构建/本地验收→华为云推送→服务器候选验收→单服务切换顺序完成。
+镜像构建源码提交为 `69a388fb157754b5faa3803fd439f3943c9c0550`；运行时依赖未变。
+实际不可变镜像：
+`swr.cn-east-3.myhuaweicloud.com/zetc/particle-grid-inversion-api@sha256:812022b6944df44304c78017e4a14bc3adc78af05abe1d92d574d5c9ffbdb070`。
+
+服务器工作目录 `/opt/Encapsulation`；仅重建 `inversion-api`。新模型只读挂载源为
+`/opt/Encapsulation/releases/0.1.9/model_bundles`，旧 `model_bundles` 未覆盖。
+原Compose备份：`/opt/Encapsulation/archive/release-0.1.9-20261102-144312/docker-compose.yml`。
+密钥文件校验值未变，原0.1.8镜像及模型保留。候选与线上真实请求验证均通过，容器healthy。
+标准衢州请求返回500行/3条提示，可选缺项兼容变体返回500行/17条提示；
+与本地Linux镜像比较，衢州最大绝对差0.0001且null差异0；东阳结果/提示与0.1.8基线一致。
+
+回滚命令（只恢复目标服务）：
+```bash
+cd /opt/Encapsulation
+cp -p /opt/Encapsulation/archive/release-0.1.9-20261102-144312/docker-compose.yml ./docker-compose.yml
+docker compose -f /opt/Encapsulation/docker-compose.yml --project-directory /opt/Encapsulation up -d --no-build --no-deps --force-recreate --timeout 180 inversion-api
+curl -fsS http://127.0.0.1:14541/health
+curl -fsS http://127.0.0.1:14541/ready
+```
+回滚镜像/模型保留并已核对；本次没有执行实际回滚切换演练。
+服务器旧版Docker的容器停止参数使用 `docker stop -t 180`；`docker stop --timeout` 不受支持。
 
 本次必须同时更新代码和衢州模型包，不能只替换镜像。1026权重SHA256：
 `67924ef86fd43cd8319cd68bfe412d9e3b1695ce2ffb8b4e5a72b9c3cb1335da`。
@@ -19,20 +40,20 @@ GitHub推送成功后才构建、推送镜像；发布摘要和服务器备份�
 重建使用 `--no-build --no-deps --force-recreate --timeout 180`，为在途请求保留退出时间。
 不得覆盖 `.env`，不得对服务器其他服务运行 `down` 或镜像清理。
 
-本地结果：88项现有测试+9项新增测试通过；Windows原入口重跑逐值一致；
+本地及生产验收记录：88项现有测试+9项新增测试通过；Windows原入口重跑逐值一致；
 Linux容器与交付参考JSON在0.0001绝对容差内，null差异0；东阳结果/提示与0.1.8一致。
 1026包缺少RAW和微站工作簿，目前仅能复用一个可配对真实周期及兼容变体，
 不代表已完成多周期或科学精度验收。细节见 TEST_REPORT.md 和 output/release-0.1.9。
 
 ## 交付状态
 
-源码、三部分输入/三数组输出合同、鉴权、部署文件和工程测试已实现。东阳0917与衢州0920的预训练权重、训练归一化、标定和遮挡资产分别放在 `model_bundles/dongyang` 和 `model_bundles/quzhou`，两套权重均按各自网络结构严格加载。启动后应为health=200、ready=200；任一已配置模型加载失败时ready=503。
+源码、三部分输入/三数组输出合同、鉴权、部署文件和工程测试已实现。东阳0917与衢州1026的预训练权重、训练归一化、标定和遮挡资产分别放在 `model_bundles/dongyang` 和 `model_bundles/quzhou`，衢州另含配套密度修正JSON。两套权重均按各自网络结构严格加载。启动后应为health=200、ready=200；任一已配置模型加载失败时ready=503。
 
 Docker镜像不包含密钥、不包含模型权重、不包含archive/v1或测试合成资产。生产计算资产通过只读卷独立挂载。默认只绑定127.0.0.1，供本机HTTPS反向代理使用。
 
-## 当前线上版本：0.1.8（2026-09-29）
+## 历史线上版本：0.1.8（2026-09-29）
 
-服务器 `47.114.39.208` 的服务目录仍为 `/opt/Encapsulation`，仅重建 Compose 服务 `inversion-api`，监听公网 `14541`。当前镜像为 `swr.cn-east-3.myhuaweicloud.com/zetc/particle-grid-inversion-api:0.1.8`，不可变摘要为 `sha256:5e1810195cd9af305a2d66234ac9245d18fbc9543a255b0e3855922f6646c402`。0.1.8 仅修改 Swagger 页面设置和应用版本；模型权重只读卷、`.env`、其他服务均未修改。
+服务器 `47.114.39.208` 的服务目录仍为 `/opt/Encapsulation`，仅重建 Compose 服务 `inversion-api`，监听公网 `14541`。当时镜像为 `swr.cn-east-3.myhuaweicloud.com/zetc/particle-grid-inversion-api:0.1.8`，不可变摘要为 `sha256:5e1810195cd9af305a2d66234ac9245d18fbc9543a255b0e3855922f6646c402`。0.1.8 仅修改 Swagger 页面设置和应用版本；模型权重只读卷、`.env`、其他服务均未修改。
 
 上线前原 Compose 备份：`/opt/Encapsulation/archive/release-0.1.8-20260929-021000/docker-compose.yml`；原 `particle-grid-inversion-api:0.1.7` 镜像标签仍保留。需要回退时，仅将此备份复制回 `/opt/Encapsulation/docker-compose.yml`，随后运行 `docker compose -f /opt/Encapsulation/docker-compose.yml --project-directory /opt/Encapsulation up -d --no-build --no-deps --force-recreate inversion-api`；不要执行 `down` 或清理其他容器。
 
@@ -149,14 +170,14 @@ manifest已登记所有资产SHA256。东阳使用RAW前250门的源距离轴；
 已发布的 Linux/amd64 镜像：
 
 ```text
-swr.cn-east-3.myhuaweicloud.com/zetc/particle-grid-inversion-api:0.1.8
-sha256:5e1810195cd9af305a2d66234ac9245d18fbc9543a255b0e3855922f6646c402
+swr.cn-east-3.myhuaweicloud.com/zetc/particle-grid-inversion-api:0.1.9
+sha256:812022b6944df44304c78017e4a14bc3adc78af05abe1d92d574d5c9ffbdb070
 ```
 
 可按不可变摘要拉取：
 
 ```bash
-docker pull swr.cn-east-3.myhuaweicloud.com/zetc/particle-grid-inversion-api@sha256:5e1810195cd9af305a2d66234ac9245d18fbc9543a255b0e3855922f6646c402
+docker pull swr.cn-east-3.myhuaweicloud.com/zetc/particle-grid-inversion-api@sha256:812022b6944df44304c78017e4a14bc3adc78af05abe1d92d574d5c9ffbdb070
 ```
 
 镜像不内置 `.pth` 权重；仍须按第3节准备 `model_bundles` 并只读挂载到 `/models`。
